@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #2
+     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="agridiary.controller.PlantingController" stylesheets="@style.css" styleClass="sheet">
+  <HBox styleClass="filters" alignment="CENTER_LEFT" spacing="16">
+    <Label text="Planting check" styleClass="section-title"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label text="Use a soil check to override the weather estimate for this plot." styleClass="hint"/>
+  </HBox>
+  <Label text="Planting details" styleClass="section-band" maxWidth="Infinity"/>
+  <VBox styleClass="editor" spacing="14">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Crop"/><ComboBox fx:id="crop" prefWidth="164" minWidth="135"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Plot"/><ComboBox fx:id="plot" prefWidth="169" minWidth="135"/>
+      <Button text="Add plot" onAction="#addPlot" minWidth="-Infinity"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Planting date"/><DatePicker fx:id="day" editable="false" prefWidth="147" minWidth="136"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Planting method"/><ComboBox fx:id="method" prefWidth="181" minWidth="135"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Soil check"/><ComboBox fx:id="check" prefWidth="208" minWidth="135"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="Check suitability" styleClass="primary" onAction="#checkSuitability" defaultButton="true"/>
+    </HBox>
+  </VBox>
+  <Label fx:id="verdict" styleClass="section-title, note" wrapText="true"/>
+  <Label text="Preparation checklist" styleClass="section-band" maxWidth="Infinity"/>
+  <TextArea fx:id="checklist" wrapText="true" editable="false" VBox.vgrow="ALWAYS" minHeight="96"/>
+
+</VBox>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #2
+     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="agridiary.controller.PestAnalysisController" stylesheets="@style.css" styleClass="sheet">
+    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="filters" minHeight="-Infinity">
+      <Label text="Search" minWidth="-Infinity"/><TextField fx:id="query" prefWidth="213" minWidth="64"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="From" minWidth="-Infinity"/><DatePicker fx:id="fromDate" editable="false" prefWidth="147" minWidth="136"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="To" minWidth="-Infinity"/><DatePicker fx:id="untilDate" editable="false" prefWidth="147" minWidth="136"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="Clear filters" minWidth="-Infinity" onAction="#resetFilters"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="count" minWidth="112" alignment="CENTER_RIGHT"/>
+    </HBox>
+  <TableView fx:id="records" VBox.vgrow="ALWAYS" minHeight="98" prefHeight="340" fixedCellSize="35">
+    <placeholder><Label text="No inspections match these filters." styleClass="hint"/></placeholder>
+    <columns>
+      <TableColumn fx:id="numbers" text="" sortable="false" reorderable="false" resizable="false"
+                   minWidth="44" prefWidth="44" maxWidth="44" styleClass="gutter"/>
+      <TableColumn fx:id="idColumn" text="ID" prefWidth="100" minWidth="68" styleClass="key-cell"/>
+      <TableColumn fx:id="dayColumn" text="Date" prefWidth="143" minWidth="116"/>
+      <TableColumn fx:id="cropColumn" text="Crop" prefWidth="118" minWidth="98"/>
+      <TableColumn fx:id="pestColumn" text="Pest" prefWidth="134" minWidth="110"/>
+      <TableColumn fx:id="plotColumn" text="Plot" prefWidth="114" minWidth="112"/>
+      <TableColumn fx:id="affectedColumn" text="Affected" prefWidth="129" minWidth="100" styleClass="numeric"/>
+      <TableColumn fx:id="totalColumn" text="Inspected" prefWidth="135" minWidth="113" styleClass="numeric"/>
+      <TableColumn fx:id="rateColumn" text="Rate" prefWidth="98" minWidth="97" styleClass="numeric"/>
+    </columns>
+  </TableView>
+  <HBox alignment="CENTER_LEFT" styleClass="sheet-bar" spacing="14" minHeight="45" prefHeight="45">
+    <TabPane fx:id="groups" tabClosingPolicy="UNAVAILABLE" minWidth="375" prefWidth="375" prefHeight="44" styleClass="sheets">
+      <tabs>
+        <Tab text="All inspections"/>
+        <Tab text="By crop"/>
+        <Tab text="By pest"/>
+      </tabs>
+    </TabPane>
+    <ComboBox fx:id="byCrop" promptText="Choose a crop" accessibleText="Group by crop" prefWidth="140"/>
+    <ComboBox fx:id="byPest" promptText="Choose a pest" accessibleText="Group by pest" prefWidth="140"/>
+    <Label fx:id="summary" styleClass="hint" wrapText="true" HBox.hgrow="ALWAYS"/>
+  </HBox>
+  <Region minHeight="15"/>
+  <VBox styleClass="editor" spacing="12" minHeight="-Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="22">
+      <Label fx:id="mode" text="New record" styleClass="section-title"/>
+      <Label fx:id="status" wrapText="true" HBox.hgrow="ALWAYS" styleClass="feedback"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <HBox spacing="7" alignment="CENTER_LEFT" minWidth="-Infinity">
+        <Label text="Sampling method"/>
+        <ComboBox fx:id="samplingMethod" accessibleText="Sampling method" prefWidth="207"/>
+        <ToggleButton fx:id="samplingHelp" text="Help" accessibleText="Show or hide sampling methods" styleClass="button"/>
+      </HBox>
+      <Button text="Add plot" onAction="#addPlot" minWidth="-Infinity"/>
+    </HBox>
+    <Label fx:id="samplingGuide" visible="${samplingHelp.selected}"
+           text="Random sample — Choose plants at random.&#10;Full inspection — Check every plant in the plot.&#10;Systematic sampling — Start at a random plant, then check every fifth plant, for example.&#10;Unknown — Use this if the sampling method was not recorded."
+           managed="${samplingHelp.selected}" styleClass="sampling-guide" wrapText="true" maxWidth="Infinity"/>
+    <HBox spacing="16" alignment="CENTER_LEFT">
+      <VBox spacing="14" HBox.hgrow="ALWAYS">
+        <HBox spacing="7" alignment="CENTER_LEFT">
+          <Label text="Date" minWidth="-Infinity"/><DatePicker fx:id="day" editable="false" prefWidth="147" minWidth="132"/>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Label text="Crop" minWidth="-Infinity"/><ComboBox fx:id="crop" prefWidth="132" minWidth="111"/>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Label text="Pest" minWidth="-Infinity"/><ComboBox fx:id="pest" prefWidth="143" minWidth="126"/>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Label text="Plot" minWidth="-Infinity"/><ComboBox fx:id="plot" prefWidth="117" minWidth="92"/>
+        </HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+          <Label text="Affected"/><TextField fx:id="affected" prefWidth="102" minWidth="64"/>
+          <Region minWidth="10"/>
+          <Label text="Inspected"/><TextField fx:id="inspected" prefWidth="102" minWidth="64"/>
+          <Region minWidth="10"/>
+          <Label text="Notes"/><TextField fx:id="notes" prefWidth="170" minWidth="64" HBox.hgrow="ALWAYS"/>
+        </HBox>
+      </VBox>
+      <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="actions" minWidth="-Infinity">
+        <Button text="New" onAction="#newRecord"/>
+        <Button text="Save" onAction="#saveInspection" defaultButton="true" styleClass="primary"/>
+        <Button text="Delete" onAction="#remove"/>
+      </HBox>
+    </HBox>
+  </VBox>
+</VBox>

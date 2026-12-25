@@ -1,0 +1,5 @@
+plotId,plotName,drainageCondition,sunlight,irrigationAvailable,soilPH,source
+PL001,Plot A,Good,Full,Yes,6.5,Demo
+PL002,Plot B,Poor,Partial,Yes,6.0,Demo
+PL003,Plot C,Moderate,Full,No,6.8,Demo
+

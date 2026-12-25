@@ -1,0 +1,48 @@
+weatherId,date,weather,rainLevel,soil,temperatureC,rainfallMm,windSpeedKmh,humidityPct,notes,source
+W001,2026-11-09,Cloudy,None,Workable,,,,,,Original
+W002,2026-11-10,Hot,None,Workable,,,,,,Original
+W003,2026-11-11,Hot,None,Dry,,,,,,Original
+W004,2026-11-12,Wind,None,Workable,,,,,,Original
+W005,2026-11-13,Cloudy,None,Workable,,,,,,Original
+W006,2026-11-14,Rain,Heavy,Wet,,,,,,Original
+W007,2026-11-15,Rain,Heavy,Wet,,,,,,Original
+W008,2026-11-16,Rain,Light,Partially Wet,,,,,,Original
+W009,2026-11-17,Cloudy,None,Workable,,,,,,Original
+W010,2026-11-18,Cloudy,None,Wet,,,,,,Original
+W011,2026-11-19,Wind,None,Dry,,,,,,Original
+W012,2026-11-20,Hot,None,Dry,,,,,,Original
+W013,2026-11-21,Hot,None,Dry,,,,,,Original
+W014,2026-11-22,Cloudy,None,Workable,,,,,,Original
+W015,2026-11-23,Hot,None,Dry,,,,,,Original
+W016,2026-11-24,Hot,None,Dry,,,,,,Original
+W017,2026-11-25,Cloudy,None,Dry,,,,,,Original
+W018,2026-11-26,Wind,None,Workable,,,,,,Original
+W019,2026-11-27,Rain,Heavy,Wet,,,,,,Original
+W020,2026-11-28,Rain,Heavy,Wet,,,,,,Original
+W021,2026-11-29,Cloudy,None,Workable,,,,,,Original
+W022,2026-11-30,Cloudy,None,Wet,,,,,,Original
+W023,2026-12-01,Wind,None,Workable,,,,,,Original
+W024,2026-12-02,Hot,None,Dry,,,,,,Original
+W025,2026-12-03,Hot,None,Workable,,,,,,Original
+W026,2026-12-04,Hot,None,Dry,,,,,,Original
+W027,2026-12-05,Rain,Light,Partially Wet,,,,,,Original
+W028,2026-12-06,Rain,Heavy,Wet,,,,,,Original
+W029,2026-12-07,Rain,Heavy,Wet,,,,,,Original
+W030,2026-12-08,Cloudy,None,Workable,,,,,,Original
+W031,2026-12-09,Wind,None,Wet,,,,,,Original
+W032,2026-12-10,Cloudy,None,Workable,,,,,,Original
+W033,2026-12-11,Hot,None,Dry,,,,,,Original
+W034,2026-12-12,Hot,None,Dry,,,,,,Original
+W035,2026-12-13,Cloudy,None,Workable,,,,,,Original
+W036,2026-12-14,Cloudy,None,Dry,,,,,,Original
+W037,2026-12-15,Rain,Heavy,Wet,,,,,,Original
+W038,2026-12-16,Wind,None,Workable,,,,,,Original
+W039,2026-12-17,Cloudy,None,Workable,,,,,,Original
+W040,2026-12-18,Rain,Heavy,Wet,,,,,,Original
+W041,2026-12-19,Rain,Heavy,Wet,,,,,,Original
+W042,2026-12-20,Hot,None,Dry,,,,,,Original
+W043,2026-12-21,Rain,Light,Partially Wet,26,4,6,85,Farm observation,Demo
+W044,2026-12-22,Cloudy,None,Workable,28,0,9,74,Farm observation,Demo
+W045,2026-12-23,Cloudy,None,Workable,,,,,around 22celcius,User
+W046,2026-12-24,Hot,None,Dry,,,,,around 32 celcius,User
+W047,2026-12-25,Cloudy,None,Workable,,,,,Around 25 celcius,User

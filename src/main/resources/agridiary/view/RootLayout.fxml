@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #2
+     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="agridiary.controller.RootLayoutController" stylesheets="@style.css" prefWidth="1100" prefHeight="720" minWidth="950" minHeight="590" styleClass="workbook">
+  <top>
+    <VBox>
+      <HBox styleClass="window-strip" alignment="CENTER_LEFT">
+        <Label fx:id="titleBar" text="AgriDiary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Button text="−" focusTraversable="false" accessibleText="Minimize" onAction="#minimize"/>
+        <Button fx:id="maximize" text="□" focusTraversable="false" accessibleText="Maximize or restore" onAction="#maximize"/>
+        <Button fx:id="closeWindow" text="×" focusTraversable="false" accessibleText="Close" onAction="#close"/>
+      </HBox>
+      <HBox styleClass="navigation" alignment="CENTER_LEFT">
+        <Button id="PestAnalysis" text="Pest analysis" onAction="#navigate" styleClass="current"/>
+        <Button id="Weather" text="Weather" onAction="#navigate"/>
+        <Button id="Treatment" text="Treatment" onAction="#navigate"/>
+        <Button id="Planting" text="Planting" onAction="#navigate"/>
+        <Button id="Dashboard" text="Dashboard" onAction="#navigate"/>
+      </HBox>
+    </VBox>
+  </top>
+</BorderPane>

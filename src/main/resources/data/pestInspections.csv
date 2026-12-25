@@ -1,0 +1,71 @@
+inspectionId,date,plotId,crop,pest,affected,inspectedPlants,growthStage,damageLevel,inspectionMethod,notes,source
+P001,2026-11-09,,Tomato,Aphids,2,,,,,,Original
+P002,2026-11-10,,Tomato,Aphids,4,,,,,,Original
+P003,2026-11-10,,Chilli,SpiderMites,1,,,,,,Original
+P004,2026-11-11,,Chilli,SpiderMites,3,,,,,,Original
+P005,2026-11-11,,Eggplant,SpiderMites,2,,,,,,Original
+P006,2026-11-13,,Cucumber,Aphids,3,,,,,,Original
+P007,2026-11-13,,Tomato,Aphids,5,,,,,,Original
+P008,2026-11-14,,Cucumber,Slugs,2,,,,,,Original
+P009,2026-11-15,,Eggplant,Slugs,3,,,,,,Original
+P010,2026-11-15,,Cucumber,Slugs,4,,,,,,Original
+P011,2026-11-16,,Cucumber,Slugs,7,,,,,,Original
+P012,2026-11-16,,Eggplant,Slugs,5,,,,,,Original
+P013,2026-11-17,,Cucumber,Slugs,5,,,,,,Original
+P014,2026-11-18,,Chilli,Aphids,4,,,,,,Original
+P015,2026-11-18,,Tomato,Aphids,3,,,,,,Original
+P016,2026-11-20,,Chilli,SpiderMites,2,,,,,,Original
+P017,2026-11-21,,Eggplant,SpiderMites,4,,,,,,Original
+P018,2026-11-21,,Tomato,SpiderMites,3,,,,,,Original
+P019,2026-11-22,,Cucumber,Aphids,5,,,,,,Original
+P020,2026-11-23,,Chilli,Aphids,5,,,,,,Original
+P021,2026-11-23,,Tomato,Aphids,6,,,,,,Original
+P022,2026-11-24,,Chilli,SpiderMites,4,,,,,,Original
+P023,2026-11-24,,Eggplant,SpiderMites,6,,,,,,Original
+P024,2026-11-25,,Chilli,Aphids,3,,,,,,Original
+P025,2026-11-26,,Tomato,Aphids,7,,,,,,Original
+P026,2026-11-27,,Eggplant,Slugs,2,,,,,,Original
+P027,2026-11-28,,Cucumber,Slugs,8,,,,,,Original
+P028,2026-11-28,,Tomato,Slugs,4,,,,,,Original
+P029,2026-11-29,,Cucumber,Slugs,5,,,,,,Original
+P030,2026-11-29,,Eggplant,Slugs,4,,,,,,Original
+P031,2026-11-30,,Cucumber,Aphids,4,,,,,,Original
+P032,2026-12-02,,Chilli,SpiderMites,7,,,,,,Original
+P033,2026-12-02,,Tomato,SpiderMites,4,,,,,,Original
+P034,2026-12-03,,Chilli,SpiderMites,9,,,,,,Original
+P035,2026-12-04,,Eggplant,SpiderMites,3,,,,,,Original
+P036,2026-12-04,,Chilli,Aphids,7,,,,,,Original
+P037,2026-12-05,,Tomato,Slugs,2,,,,,,Original
+P038,2026-12-06,,Cucumber,Slugs,6,,,,,,Original
+P039,2026-12-06,,Eggplant,Slugs,3,,,,,,Original
+P040,2026-12-07,,Eggplant,Slugs,5,,,,,,Original
+P041,2026-12-07,,Cucumber,Slugs,8,,,,,,Original
+P042,2026-12-08,,Cucumber,Slugs,3,,,,,,Original
+P043,2026-12-08,,Cucumber,Aphids,5,,,,,,Original
+P044,2026-12-10,,Chilli,Aphids,4,,,,,,Original
+P045,2026-12-11,,Tomato,SpiderMites,3,,,,,,Original
+P046,2026-12-11,,Chilli,SpiderMites,5,,,,,,Original
+P047,2026-12-12,,Chilli,Aphids,6,,,,,,Original
+P048,2026-12-13,,Tomato,Aphids,3,,,,,,Original
+P049,2026-12-13,,Eggplant,Aphids,2,,,,,,Original
+P050,2026-12-14,,Tomato,Aphids,5,,,,,,Original
+P051,2026-12-14,PL001,Tomato,Aphids,5,100,Vegetative,Minor,Random sample,Young leaves checked,Demo
+P052,2026-12-15,,Cucumber,Slugs,4,,,,,,Original
+P053,2026-12-15,,Eggplant,Slugs,3,,,,,,Original
+P054,2026-12-15,PL002,Cucumber,Slugs,6,60,Seedling,Minor,Random sample,Leaf holes observed,Demo
+P055,2026-12-16,,Eggplant,SpiderMites,2,,,,,,Original
+P056,2026-12-16,PL001,Tomato,Aphids,12,100,Vegetative,Minor,Random sample,New shoots checked,Demo
+P057,2026-12-17,,Cucumber,Aphids,1,,,,,,Original
+P058,2026-12-18,,Eggplant,Slugs,2,,,,,,Original
+P059,2026-12-18,PL001,Tomato,Aphids,25,100,Vegetative,Moderate,Random sample,Curled leaves on several plants,Demo
+P060,2026-12-18,PL002,Cucumber,Slugs,9,60,Seedling,Moderate,Random sample,Damage near the bed edge,Demo
+P061,2026-12-19,PL002,Cucumber,Slugs,6,20,,,Random sample,,Original
+P062,2026-12-20,PL001,Tomato,Aphids,8,30,,,Random sample,,Original
+P063,2026-12-20,,Chilli,SpiderMites,3,,,,,,Original
+P064,2026-12-21,PL003,Chilli,SpiderMites,3,50,Flowering,Minor,Random sample,Speckled leaves,Demo
+P065,2026-12-21,PL002,Eggplant,Slugs,2,40,Seedling,Minor,Random sample,Damp ground near seedlings,Demo
+P066,2026-12-22,PL001,Tomato,Aphids,10,100,Vegetative,Minor,Random sample,Fewer affected shoots,Demo
+P067,2026-12-22,PL002,Cucumber,Slugs,0,60,Seedling,None,Random sample,No slugs detected,Demo
+P068,2026-12-22,PL003,Chilli,Slugs,4,50,Flowering,Minor,Random sample,Slime trails observed,Demo
+P069,2026-12-23,PL002,Chilli,Aphids,5,30,,,Random sample,,User
+P070,2026-12-24,PL002,Chilli,Aphids,2,30,,,Random sample,Check again,User

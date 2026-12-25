@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #2
+     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="agridiary.controller.WeatherController" stylesheets="@style.css" styleClass="sheet">
+  <HBox styleClass="filters" alignment="CENTER_LEFT">
+    <Label text="Daily weather" styleClass="section-title"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label fx:id="summary"/>
+  </HBox>
+  <TableView fx:id="records" VBox.vgrow="ALWAYS" minHeight="98" prefHeight="340" fixedCellSize="35">
+    <placeholder><Label text="No weather observations yet." styleClass="hint"/></placeholder>
+    <columns>
+      <TableColumn fx:id="numbers" text="" sortable="false" reorderable="false" resizable="false"
+                   minWidth="44" prefWidth="44" maxWidth="44" styleClass="gutter"/>
+      <TableColumn fx:id="idColumn" text="ID" prefWidth="86" minWidth="70" styleClass="key-cell"/>
+      <TableColumn fx:id="dayColumn" text="Date" prefWidth="145" minWidth="121"/>
+      <TableColumn fx:id="weatherColumn" text="Weather" prefWidth="143" minWidth="112"/>
+      <TableColumn fx:id="rainColumn" text="Rain level" prefWidth="145" minWidth="117"/>
+      <TableColumn fx:id="soilColumn" text="Soil" prefWidth="161" minWidth="138"/>
+      <TableColumn fx:id="notesColumn" text="Notes" prefWidth="350" minWidth="168"/>
+    </columns>
+  </TableView>
+  <Region minHeight="13"/>
+  <VBox styleClass="editor" spacing="12" minHeight="-Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="22">
+      <Label fx:id="mode" text="New record" styleClass="section-title"/>
+      <Label fx:id="status" wrapText="true" HBox.hgrow="ALWAYS" styleClass="feedback"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Date"/><DatePicker fx:id="day" editable="false" prefWidth="147" minWidth="136"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Weather"/><ComboBox fx:id="condition" prefWidth="146" minWidth="135"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Rain level"/><ComboBox fx:id="rain" prefWidth="135" minWidth="106"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Soil"/><ComboBox fx:id="soil" prefWidth="162" minWidth="135"/>
+    </HBox>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+      <Label text="Notes"/><TextField fx:id="notes" prefWidth="320" minWidth="64" HBox.hgrow="ALWAYS"/>
+      <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="actions">
+        <Button text="New" onAction="#newRecord"/>
+        <Button text="Save" onAction="#saveWeather" defaultButton="true" styleClass="primary"/>
+        <Button text="Delete" onAction="#remove"/>
+      </HBox>
+    </HBox>
+  </VBox>
+</VBox>

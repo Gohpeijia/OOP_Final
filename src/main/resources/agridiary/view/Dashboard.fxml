@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #2
+     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="agridiary.controller.DashboardController" stylesheets="@style.css" styleClass="sheet" spacing="6">
+  <HBox styleClass="filters" alignment="CENTER_LEFT" spacing="16">
+    <Label text="Dashboard" styleClass="section-title"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label text="One sighting = one inspection with affected plants. Hover over a slice or dot for details." styleClass="hint"/>
+  </HBox>
+  <VBox styleClass="editor" spacing="12">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="From"/><DatePicker fx:id="fromDate" editable="false" prefWidth="147" minWidth="136"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="To"/><DatePicker fx:id="untilDate" editable="false" prefWidth="147" minWidth="136"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Interval"/><ComboBox fx:id="interval" prefWidth="139" minWidth="106"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="Reset filters" onAction="#resetFilters"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Crop"/><ComboBox fx:id="crop" prefWidth="171" minWidth="135" promptText="All crops"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Pest"/><ComboBox fx:id="pest" prefWidth="176" minWidth="135" promptText="All pests"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label text="Plot"/><ComboBox fx:id="plot" prefWidth="169" minWidth="135" promptText="All plots"/>
+      <Region HBox.hgrow="ALWAYS"/>
+    </HBox>
+  </VBox>
+  <Label fx:id="summary" maxWidth="Infinity" styleClass="section-band" wrapText="true"/>
+  <HBox VBox.vgrow="ALWAYS" spacing="8" minHeight="200">
+    <PieChart fx:id="pie" title="Sightings by pest" animated="false" prefWidth="390" minWidth="325" labelsVisible="false" legendVisible="true" HBox.hgrow="ALWAYS"/>
+    <LineChart fx:id="trend" title="Sightings over time" animated="false" createSymbols="true" legendVisible="false" prefWidth="650" minWidth="460" HBox.hgrow="ALWAYS">
+      <xAxis><CategoryAxis label="Date" tickLabelRotation="-45" animated="false"/></xAxis>
+      <yAxis><NumberAxis fx:id="sightingsAxis" label="Sightings" autoRanging="false" lowerBound="0" upperBound="4" tickUnit="1" animated="false" minorTickVisible="false"/></yAxis>
+    </LineChart>
+  </HBox>
+</VBox>

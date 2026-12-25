@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #5
+     // why: Collect the same plot details for planting checks and inspections. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="agridiary.controller.PlotDialogController" stylesheets="@style.css"
+      prefWidth="432" styleClass="plot-dialog" spacing="12">
+  <Label text="Plot details" styleClass="section-band" maxWidth="Infinity"/>
+  <GridPane hgap="14" vgap="14" alignment="CENTER_LEFT">
+    <columnConstraints>
+      <ColumnConstraints minWidth="94"/>
+      <ColumnConstraints hgrow="ALWAYS" fillWidth="true"/>
+    </columnConstraints>
+    <Label text="Plot name" GridPane.rowIndex="0"/>
+    <TextField fx:id="plotName" promptText="e.g. Plot D" accessibleText="Plot name"
+               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+    <Label text="Drainage" GridPane.rowIndex="1"/>
+    <ComboBox fx:id="drainage" promptText="Choose drainage" accessibleText="Drainage"
+              maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+    <Label text="Sunlight" GridPane.rowIndex="2"/>
+    <ComboBox fx:id="sunlight" promptText="Choose sunlight" accessibleText="Sunlight"
+              maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+    <Label text="Soil pH" GridPane.rowIndex="3"/>
+    <TextField fx:id="soilPH" promptText="0 to 14, e.g. 6.5" accessibleText="Soil pH"
+               GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+    <CheckBox fx:id="irrigation" text="Irrigation available" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+  </GridPane>
+  <Label fx:id="error" styleClass="plot-error" wrapText="true" minHeight="38" maxWidth="Infinity"/>
+  <HBox styleClass="actions" spacing="10" alignment="CENTER_RIGHT">
+    <Button text="Cancel" onAction="#close" cancelButton="true"/>
+    <Button text="Save plot" onAction="#savePlot" defaultButton="true" styleClass="primary"/>
+  </HBox>
+</VBox>

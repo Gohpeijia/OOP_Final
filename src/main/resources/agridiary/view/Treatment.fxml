@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goh Pei Jia | 25128737
+     // ai-assisted: #2
+     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="agridiary.controller.TreatmentController" stylesheets="@style.css" styleClass="sheet" spacing="5">
+  <HBox styleClass="filters" alignment="CENTER_LEFT" spacing="16">
+    <Label text="Treatment history" styleClass="section-title"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label text="Select a saved action to edit it or link a follow-up." styleClass="hint"/>
+  </HBox>
+  <Label text="Saved actions" styleClass="section-band" maxWidth="Infinity"/>
+  <ListView fx:id="records" styleClass="history" VBox.vgrow="ALWAYS" minHeight="64">
+    <placeholder><Label text="No treatments recorded yet." styleClass="hint"/></placeholder>
+  </ListView>
+  <VBox styleClass="editor" spacing="10">
+    <HBox alignment="CENTER_LEFT" spacing="22">
+      <Label fx:id="mode" text="New record" styleClass="section-title"/>
+      <Label fx:id="status" wrapText="true" HBox.hgrow="ALWAYS" styleClass="feedback"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Initial inspection"/><ComboBox fx:id="initial" prefWidth="480" minWidth="260" promptText="Choose an inspection for advice"/>
+    </HBox>
+    <Label fx:id="advice" wrapText="true" styleClass="hint"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Action date"/><DatePicker fx:id="day" editable="false" prefWidth="147" minWidth="136"/>
+      <Label text="Action taken"/><TextField fx:id="action" prefWidth="235" minWidth="64" HBox.hgrow="ALWAYS"/>
+      <Label text="Follow-up due"/><DatePicker fx:id="due" editable="false" prefWidth="147" minWidth="136"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Follow-up (optional)"/><ComboBox fx:id="followUp" prefWidth="480" minWidth="260" promptText="Choose a later inspection"/>
+      <Button fx:id="clearFollowUp" text="Clear follow-up" onAction="#unlink"/>
+    </HBox>
+    <Label fx:id="followUpHint" wrapText="true" styleClass="hint"/>
+    <Label fx:id="comparison" wrapText="true" styleClass="section-title"/>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+      <Label text="Notes"/><TextField fx:id="notes" prefWidth="320" minWidth="64" HBox.hgrow="ALWAYS"/>
+      <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="actions">
+        <Button text="New" onAction="#newRecord"/>
+        <Button fx:id="saveButton" text="Save" onAction="#saveTreatment" defaultButton="true" styleClass="primary"/>
+        <Button text="Delete" onAction="#remove"/>
+      </HBox>
+    </HBox>
+  </VBox>
+</VBox>
