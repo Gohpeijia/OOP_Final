@@ -2,13 +2,14 @@
 
 Goh Pei Jia · 25128737 · PRG2104
 
-Original design dated 22 December 2026 · Revised 25 December 2026
-
 ## Purpose
 
 AgriDiary helps a farmer track pest sightings, compare inspections before and after treatment, and check a plot before planting. It supports SDG 2 (Zero Hunger) by helping farmers identify potential causes of crop loss early.
 
-The last three digits of my student ID are 737. B = 7 assigns the crop pest and weather diary, C = 3 requires the Strategy pattern, and D = 7 requires two live charts.
+The last three digits of my student ID are 737:
+B = 7 assigns the crop pest and weather diary
+C = 3 requires the Strategy pattern
+D = 7 requires two live charts
 
 ## Five screens
 
