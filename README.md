@@ -29,7 +29,7 @@ The ScalaFX application uses one window with five navigation buttons. The screen
 
 ## Architecture and data flow
 
-AgriDiary uses Model–View–Controller (MVC) with separate services and a repository. The [UML class diagram](docs\UML.png) shows the main relationships.
+AgriDiary uses Model–View–Controller (MVC) with separate services and a repository. The [UML class diagram](docs/UML.png) shows the main relationships.
 
 | Component | Responsibility |
 | --- | --- |
