@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
-// ai-assisted: #1
-// why: Separate reporting and rule selection from the controls that present the results.
+// ai-assisted: #3
+// why: Match advice to the inspection date and compare rates only for compatible inspections.
 package agridiary.service
 
 import agridiary.model.*
@@ -14,36 +14,55 @@ final class TreatmentService(farm: FarmService):
   /** The suggested date is editable. */
   def suggestedDue(day: LocalDate): LocalDate = day.plusDays(DefaultInterval)
 
+  // ai-assisted: #14
+  // why: The service decides which follow-ups are possible. The screen only renders the result.
+  /** Explain missing inputs before searching the diary for a comparable inspection. */
+  def followUpPlan(first: Option[PestInspection], action: Option[LocalDate]): TreatmentService.FollowUp =
+    import TreatmentService.FollowUp.*
+    (first, action) match
+      case (None, _) => ChooseInitial
+      case (Some(row), _) if !row.isSighting => NoSighting
+      case (Some(row), Some(day)) if !day.isBefore(row.date) =>
+        // ai-assisted: #22
+        // why: Explain missing sample sizes before offering an unusable comparison.
+        val missing = row.missingComparisonFields
+        if missing.nonEmpty then Incomplete(row.inspectionId, missing)
+        else candidates(row, day) match
+          case Nil => Waiting(row, farm.data.plotName(row.plotId), day.plusDays(1))
+          case matches => Available(matches)
+      case _ => InvalidDate
+
   /** Offer only later inspections on the same plot using the same method. */
   def candidates(first: PestInspection, date: LocalDate): List[PestInspection] =
-    farm.data.inspections.filter(item => item.date.isAfter(date) && FarmValidation.comparable(first, item))
+    farm.data.inspections.filter(item => FarmValidation.eligible(first, item, date))
 
   /** Never invent missing weather. */
   def recommend(item: PestInspection): String =
-    val weather = farm.data.weather.find(_.date == item.date)
+    val weather = farm.data.weatherOn(item.date)
     (TreatmentService.rules.get(item.pest), weather) match
-      case _ if item.affected == 0 => "No pests detected. Continue routine checks."
+      case _ if !item.isSighting => "No pests detected. Continue routine checks."
       case (Some(rule), Some(record)) => s"${record.weather}, ${record.soil} soil. " + rule.recommend(item, record)
       case (_, None) => "No weather for this date. Add a weather record for advice."
       case _ => "No rule available for this pest."
 
-  /** Percentage-point change, negative for a fall. */
-  def compareRates(first: PestInspection, later: PestInspection): Option[Double] =
+  private def rates(first: PestInspection, later: PestInspection): Option[(Double, Double)] =
     for
       before <- first.infestationRate()
+      if first.comparableWith(later)
       after <- later.infestationRate()
-      if FarmValidation.comparable(first, later)
-    yield after - before
+    yield (before, after)
+
+  /** Percentage-point change, negative for a fall. */
+  def compareRates(first: PestInspection, later: PestInspection): Option[Double] =
+    rates(first, later).map((before, after) => after - before)
 
   /** Relative reduction needs a nonzero baseline. */
   def outcome(first: PestInspection, later: Option[PestInspection]): String =
-    val result = for
-      next <- later
-      before <- first.infestationRate()
-      after <- next.infestationRate()
-      difference <- compareRates(first, next)
-    yield
-      val reduction = if before > 0 then f"   |   Relative reduction: ${-difference / before * 100}%.1f%%" else ""
+    val result = later.flatMap(next => rates(first, next)).map: (before, after) =>
+      val difference = after - before
+      // ai-assisted: #22
+      // why: Subtract in the reduction direction so equal rates produce positive zero.
+      val reduction = if before > 0 then f"   |   Relative reduction: ${(before - after) / before * 100}%.1f%%" else ""
       f"$before%.1f%% to $after%.1f%%   |   Change: $difference%+.1f percentage points" + reduction
     result.getOrElse(if later.isEmpty then "Follow-up pending" else "Insufficient comparable data")
 
@@ -67,6 +86,13 @@ final class TreatmentService(farm: FarmService):
 
 /** The list of supported pests survives deletion of the last sighting of a species. */
 object TreatmentService:
+  /** Each case identifies one reason why a link is available or still pending. */
+  enum FollowUp:
+    case ChooseInitial, NoSighting, InvalidDate
+    case Incomplete(id: String, fields: List[String])
+    case Waiting(row: PestInspection, plot: String, earliest: LocalDate)
+    case Available(choices: List[PestInspection])
+
   private val rules: Map[String, PestTreatmentStrategy] = Map(
     "Aphids" -> new AphidStrategy, "Slugs" -> new SlugStrategy, "SpiderMites" -> new SpiderMiteStrategy)
 

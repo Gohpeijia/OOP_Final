@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Goh Pei Jia | 25128737
-     // ai-assisted: #2
-     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+     // ai-assisted: #6
+     // why: Place daily records above the weather editor to match the inspection worksheet. -->
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>
@@ -12,6 +12,8 @@
     <Region HBox.hgrow="ALWAYS"/>
     <Label fx:id="summary"/>
   </HBox>
+  <!-- // ai-assisted: #2
+       // why: Link the selected daily observation to the weather editor below. -->
   <TableView fx:id="records" VBox.vgrow="ALWAYS" minHeight="98" prefHeight="340" fixedCellSize="35">
     <placeholder><Label text="No weather observations yet." styleClass="hint"/></placeholder>
     <columns>
@@ -22,7 +24,8 @@
       <TableColumn fx:id="weatherColumn" text="Weather" prefWidth="143" minWidth="112"/>
       <TableColumn fx:id="rainColumn" text="Rain level" prefWidth="145" minWidth="117"/>
       <TableColumn fx:id="soilColumn" text="Soil" prefWidth="161" minWidth="138"/>
-      <TableColumn fx:id="notesColumn" text="Notes" prefWidth="350" minWidth="168"/>
+      <TableColumn fx:id="temperatureColumn" text="Temp (°C)" prefWidth="113" minWidth="94" sortable="false"/>
+      <TableColumn fx:id="notesColumn" text="Notes" prefWidth="237" minWidth="130"/>
     </columns>
   </TableView>
   <Region minHeight="13"/>
@@ -41,7 +44,8 @@
       <Label text="Soil"/><ComboBox fx:id="soil" prefWidth="162" minWidth="135"/>
     </HBox>
     <HBox spacing="12" alignment="CENTER_LEFT">
-      <Label text="Notes"/><TextField fx:id="notes" prefWidth="320" minWidth="64" HBox.hgrow="ALWAYS"/>
+      <Label text="Temperature (°C) *"/><TextField fx:id="temperature" promptText="Required" prefWidth="106" minWidth="90"/>
+      <Label text="Notes"/><TextField fx:id="notes" prefWidth="260" minWidth="64" HBox.hgrow="ALWAYS"/>
       <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="actions">
         <Button text="New" onAction="#newRecord"/>
         <Button text="Save" onAction="#saveWeather" defaultButton="true" styleClass="primary"/>

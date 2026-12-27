@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
-// ai-assisted: #1
-// why: Keep editing and filtering separate from persistence and the rules for each record.
+// ai-assisted: #3
+// why: Keep the selected treatment, advice and comparison in sync with the service.
 package agridiary.controller
 
 import agridiary.model.*
@@ -16,6 +16,7 @@ import scala.jdk.CollectionConverters.*
 /** Edit treatments, keeping the two inspection choices separate. */
 final class TreatmentController(farm: FarmService) extends RecordEditor[TreatmentRecord]:
   import Controls.*
+  import TreatmentService.FollowUp
   private val service = new TreatmentService(farm)
   @FXML @nowarn("msg=unset private variable") private var day: DatePicker = uninitialized
   @FXML @nowarn("msg=unset private variable") private var due: DatePicker = uninitialized
@@ -30,14 +31,19 @@ final class TreatmentController(farm: FarmService) extends RecordEditor[Treatmen
   @FXML @nowarn("msg=unset private variable") private var saveButton: Button = uninitialized
   @FXML @nowarn("msg=unset private variable") private var records: ListView[TreatmentRecord] = uninitialized
 
+  /** Track inspection choices and saved records, including changes from other screens. */
   @FXML private[controller] def initialize(): Unit =
     Workbook.dates(day, due)
     clearFollowUp.disableProperty().bind(followUp.valueProperty().isNull)
     selected(records.getSelectionModel)(populate)
+    // ai-assisted: #13
+    // why: Changing the inspection already refreshes advice without a second button click.
     changed(initial.valueProperty())(viewAdvice())
     changed(day.valueProperty())(dateChanged())
-    changed(followUp.valueProperty())(compare())
-    farm.observe().onChange((_, _, _) => refresh())
+    changed(followUp.valueProperty())(compareSelection())
+    farm.observe().onChange: (_, before, after) =>
+      if before.inspections != after.inspections || before.treatments != after.treatments then refresh()
+      else if before.weather != after.weather then showAdvice()
     newRecord()
     refresh()
 
@@ -53,59 +59,53 @@ final class TreatmentController(farm: FarmService) extends RecordEditor[Treatmen
     if editing.isEmpty then Option(day.getValue).foreach(date => due.setValue(service.suggestedDue(date)))
     viewAdvice()
 
-  // ai-assisted: #10
-  // why: Advice changes with the inspection. An empty follow-up already means pending.
+  private def showAdvice(): Unit =
+    advice.setText(Option(initial.getValue).fold("Select an inspection for advice.")(service.recommend))
+
+  // ai-assisted: #14
+  // why: Use one service decision for the available choices and the pending message.
   private def viewAdvice(): Unit =
-    val first = Option(initial.getValue)
-    advice.setText(first.fold("Select an inspection for advice.")(service.recommend))
-    saveButton.setDisable(first.exists(_.affected == 0))
-    val options = for
-      row <- first.filter(_.affected > 0)
-      date <- Option(day.getValue)
-      if !date.isBefore(row.date)
-    yield service.candidates(row, date)
-    // ai-assisted: #12
-    // why: JavaFX can retain a ComboBox value after its selected row disappears.
-    val available = options.getOrElse(Nil)
-    val keep = Option(followUp.getValue).filter(available.contains)
-    followUp.getItems.setAll(available.asJava)
-    followUp.setValue(keep.orNull)
-    followUp.setDisable(followUp.getItems.isEmpty)
-    compare()
+    showAdvice()
+    val plan = service.followUpPlan(Option(initial.getValue), Option(day.getValue))
+    saveButton.setDisable(plan == FollowUp.NoSighting)
+    val choices = plan match
+      case FollowUp.Available(matches) => matches
+      case _ => Nil
+    // ai-assisted: #3
+    // why: Discard a previous follow-up when it is absent from the new treatment choices.
+    items(followUp, choices, Option(followUp.getValue))
+    followUp.setDisable(choices.isEmpty)
+    showPlan(plan)
 
-  // ai-assisted: #11
+  // ai-assisted: #3
   // why: Tell the user which field still prevents a follow-up match.
-  private def missingFields(row: PestInspection): String =
-    List(Option.when(row.plotId.isEmpty)("plot"), Option.when(row.inspectionMethod.isBlank)("sampling method"))
-      .flatten.mkString(" and ")
+  private def showPlan(plan: FollowUp): Unit =
+    def explain(prompt: String, hint: String, status: String = ""): Unit =
+      followUp.setPromptText(prompt)
+      followUpHint.setText(hint)
+      comparison.setText(status)
+    plan match
+      case FollowUp.ChooseInitial => explain("Choose an initial inspection first",
+        "A follow-up is a later inspection that lets you compare infestation rates before and after treatment.")
+      case FollowUp.NoSighting => explain("Unavailable",
+        "Choose an inspection with affected plants to start a treatment. This check can be a follow-up.")
+      case FollowUp.InvalidDate => explain("Unavailable", "Choose an action date on or after the initial inspection.")
+      case FollowUp.Incomplete(id, fields) => explain("Complete the initial inspection first",
+        s"In Pest analysis, edit $id, enter the missing ${fields.mkString(" and ")} and save.", "Follow-up pending")
+      case FollowUp.Waiting(row, plot, earliest) =>
+        val date = day.getConverter.toString(earliest)
+        explain("No matching later inspection yet",
+          s"In Pest analysis, record ${row.crop} / ${Workbook.pestName(row.pest)} on $plot (${row.inspectionMethod}) dated $date or later.",
+          "Follow-up pending")
+      case FollowUp.Available(_) =>
+        followUp.setPromptText("Choose a matching later inspection")
+        compareSelection()
 
-  private def compare(): Unit =
-    val first = Option(initial.getValue)
+  private def compareSelection(): Unit =
     val later = Option(followUp.getValue)
-    val hint = first match
-      case None => "A follow-up is a later inspection that lets you compare infestation rates before and after treatment."
-      case Some(row) if row.affected == 0 =>
-        "Choose an inspection with affected plants to start a treatment. This check can be a follow-up."
-      case Some(row) if Option(day.getValue).forall(_.isBefore(row.date)) =>
-        "Choose an action date on or after the initial inspection."
-      case Some(row) if missingFields(row).nonEmpty =>
-        s"In Pest analysis, edit ${row.inspectionId}, enter the missing ${missingFields(row)} and save."
-      case Some(row) if followUp.getItems.isEmpty =>
-        val plot = farm.data.plotName(row.plotId)
-        val earliest = day.getConverter.toString(day.getValue.plusDays(1))
-        s"In Pest analysis, record ${row.crop} / ${Workbook.pestName(row.pest)} on $plot (${row.inspectionMethod}) dated $earliest or later."
-      case _ if later.isEmpty => "Choose a matching inspection to compare rates, or leave blank to save as pending."
-      case _ => "Clear the follow-up and save to return this treatment to pending."
-    followUpHint.setText(hint)
-    val valid = first.filter(row => row.affected > 0 && Option(day.getValue).exists(!_.isBefore(row.date)))
-    val prompt =
-      if first.isEmpty then "Choose an initial inspection first"
-      else if valid.isEmpty then "Unavailable"
-      else if first.exists(row => missingFields(row).nonEmpty) then "Complete the initial inspection first"
-      else if followUp.getItems.isEmpty then "No matching later inspection yet"
-      else "Choose a matching later inspection"
-    followUp.setPromptText(prompt)
-    comparison.setText(valid.fold("")(row => service.outcome(row, later)))
+    followUpHint.setText(if later.isEmpty then "Choose a matching inspection to compare rates, or leave blank to save as pending."
+      else "Clear the follow-up and save to return this treatment to pending.")
+    comparison.setText(Option(initial.getValue).fold("")(row => service.outcome(row, later)))
 
   private def populate(row: TreatmentRecord): Unit =
     edit(row, row.treatmentId)
@@ -118,7 +118,8 @@ final class TreatmentController(farm: FarmService) extends RecordEditor[Treatmen
     viewAdvice()
     row.followUpInspectionId.flatMap(id => followUp.getItems.asScala.find(_.inspectionId == id)).foreach(followUp.setValue)
 
-  @FXML private[controller] def unlink(): Unit = followUp.setValue(null)
+  /** Clear the draft link while retaining both inspections. */
+  @FXML private[controller] def unlink(): Unit = followUp.getSelectionModel.clearSelection()
 
   override protected def clearForm(): Unit =
     records.getSelectionModel.clearSelection()
@@ -129,8 +130,9 @@ final class TreatmentController(farm: FarmService) extends RecordEditor[Treatmen
     action.clear()
     notes.clear()
 
+  /** Persist the action and any selected follow-up together. */
   @FXML private[controller] def saveTreatment(): Unit =
-    val message = if followUp.getValue == null then "Treatment saved. Follow-up pending." else "Treatment saved."
+    val message = if Option(followUp.getValue).isEmpty then "Treatment saved. Follow-up pending." else "Treatment saved."
     val result = service.record(editing, Option(initial.getValue), Option(day.getValue), action.getText,
       Option(followUp.getValue), Option(due.getValue), notes.getText)
     complete(result, message)

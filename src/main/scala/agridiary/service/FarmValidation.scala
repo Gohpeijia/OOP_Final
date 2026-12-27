@@ -1,25 +1,45 @@
 // Goh Pei Jia | 25128737
 // ai-assisted: #1
-// why: Validate linked records and publish changes only when the CSV write succeeds.
+// why: Validate IDs and cross-record links before any change reaches the repository.
 package agridiary.service
 
 import agridiary.model.*
 import agridiary.model.FarmError.Invalid
+import java.time.LocalDate
 
 /** Check whole-snapshot constraints so edits cannot break existing treatment links. */
 private[service] object FarmValidation:
+  // ai-assisted: #14
+  // why: Reject invalid snapshots at every repository boundary, including imports and test stores.
+  /** Translate domain errors for the Try-based repository interface. */
+  def requireValid(data: FarmData): Unit =
+    check(data).fold(error => throw new IllegalArgumentException(error.message), identity)
+
   private def unique(values: List[String]): Boolean =
-    values.forall(_.nonEmpty) && values.distinct.size == values.size
+    values.forall(!_.isBlank) && values.distinct.size == values.size
+
+  // ai-assisted: #22
+  // why: Two crop names that look identical must not select different temperature limits.
+  private def uniqueNames(names: List[String]): Boolean =
+    unique(names.map(_.strip.toLowerCase(java.util.Locale.ROOT)))
 
   /** Validate both loaded records and changes made through the forms. */
   def check(data: FarmData): Either[FarmError, Unit] =
     if !unique(data.inspections.map(_.inspectionId)) || !unique(data.treatments.map(_.treatmentId)) ||
         !unique(data.weather.map(_.weatherId)) || !unique(data.plots.map(_.plotId)) then
       Left(Invalid("Record IDs must be unique."))
-    // ai-assisted: #5
+    // ai-assisted: #8
     // why: A plot name is the only identifier shown in the selectors.
-    else if !unique(data.plots.map(_.plotName.strip.toLowerCase(java.util.Locale.ROOT))) then
+    else if !uniqueNames(data.plots.map(_.plotName)) then
       Left(Invalid("Choose a unique plot name. This name is already in use."))
+    else if data.requirements.isEmpty || !uniqueNames(data.requirements.map(_.crop)) ||
+        !data.requirements.forall(_.validRange) then
+      Left(Invalid("Provide unique crop names and valid minimum and maximum temperatures."))
+    else if data.plots.exists(plot => !FarmPlot.validPH(plot.soilPH) ||
+        !FarmService.Drainage.contains(plot.drainageCondition) || !FarmService.Sunlight.contains(plot.sunlight)) then
+      Left(Invalid("Check the plot drainage, sunlight and soil pH."))
+    else if !data.weather.forall(WeatherRecord.valid) then
+      Left(Invalid("Check the weather, temperature, rain level and soil condition."))
     else if data.weather.distinctBy(_.date).size != data.weather.size then
       Left(Invalid("Weather already exists for this date. Select that row to edit it."))
     else if data.inspections.exists(item => !validInspection(item, data)) then
@@ -30,25 +50,26 @@ private[service] object FarmValidation:
 
   private def validInspection(item: PestInspection, data: FarmData): Boolean =
     val original = item.source == "Original"
-    item.crop.nonEmpty && item.pest.nonEmpty && item.affected >= 0 &&
+    !item.crop.isBlank && !item.pest.isBlank && item.affected >= 0 &&
       item.plotId.fold(original)(id => data.plots.exists(_.plotId == id)) &&
       item.inspected.fold(original)(total => total > 0 && item.affected <= total)
 
-  /** A comparison must follow the same sampling protocol on the same plot. */
-  def comparable(first: PestInspection, later: PestInspection): Boolean =
-    first.plotId.nonEmpty && first.plotId == later.plotId && first.pest == later.pest &&
-      first.crop == later.crop && first.inspectionMethod.nonEmpty &&
-      first.inspectionMethod == later.inspectionMethod && later.date.isAfter(first.date)
+  // ai-assisted: #22
+  // why: Prevent edits to either linked record from making a comparison impossible.
+  /** The day of treatment is too early to serve as a follow-up. */
+  def eligible(first: PestInspection, later: PestInspection, actionDay: LocalDate): Boolean =
+    first.isSighting && !actionDay.isBefore(first.date) && later.date.isAfter(actionDay) && first.comparableWith(later)
 
   private def checkTreatment(item: TreatmentRecord, data: FarmData): Either[FarmError, Unit] =
     data.inspection(item.initialInspectionId) match
       case None => Left(Invalid("This inspection is used by a treatment. Keep it or remove the treatment first."))
-      case Some(initial) if item.treatment.trim.isEmpty || initial.affected == 0 =>
+      case Some(initial) if item.treatment.trim.isEmpty || !initial.isSighting =>
         Left(Invalid("Select a positive sighting and enter the action taken."))
       case Some(initial) if item.treatmentDate.isBefore(initial.date) ||
           item.followUpDueDate.isBefore(item.treatmentDate) =>
         Left(Invalid("Check the order of the inspection, treatment and due dates."))
       case Some(initial) =>
         val linked = item.followUpInspectionId.forall: id =>
-          data.inspection(id).exists(later => comparable(initial, later) && later.date.isAfter(item.treatmentDate))
-        Either.cond(linked, (), Invalid("Keep a later follow-up with the same crop, pest, plot and sampling method."))
+          data.inspection(id).exists(later => eligible(initial, later, item.treatmentDate))
+        Either.cond(linked, (), Invalid("Both inspections need sample sizes and matching crop, pest, plot and method. " +
+          "The follow-up must be after treatment."))

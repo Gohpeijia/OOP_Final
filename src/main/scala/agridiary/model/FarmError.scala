@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
 // ai-assisted: #1
-// why: Keep diary data and treatment rules independent of ScalaFX and disk access.
+// why: Separate invalid form input from storage failures so the editor can explain each problem.
 package agridiary.model
 
 /** Errors that can be shown without leaking an exception or a file path. */
@@ -12,6 +12,12 @@ sealed trait FarmError:
 object FarmError:
   /** A field or link needs correcting before saving. */
   final case class Invalid(message: String) extends FarmError
+
+  // ai-assisted: #22
+  // why: A stale diary requires a fresh load rather than a retry of the same write.
+  /** Another editor saved newer data. */
+  case object Conflict extends FarmError:
+    override val message: String = "The diary changed on disk. Copy your edits and reopen the app before saving."
 
   /** Keep the old state and the unsaved form on disk failure. */
   case object Storage extends FarmError:

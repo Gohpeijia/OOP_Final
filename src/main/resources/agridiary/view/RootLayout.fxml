@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Goh Pei Jia | 25128737
-     // ai-assisted: #2
-     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+     // ai-assisted: #6
+     // why: Keep the title strip and navigation visible when worksheets change. -->
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>

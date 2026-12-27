@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Goh Pei Jia | 25128737
-     // ai-assisted: #2
-     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+     // ai-assisted: #6
+     // why: Show treatment history and the editor together using the shared worksheet styles. -->
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>
@@ -13,6 +13,8 @@
     <Label text="Select a saved action to edit it or link a follow-up." styleClass="hint"/>
   </HBox>
   <Label text="Saved actions" styleClass="section-band" maxWidth="Infinity"/>
+  <!-- // ai-assisted: #3
+       // why: Allow a saved treatment to be selected for a follow-up comparison. -->
   <ListView fx:id="records" styleClass="history" VBox.vgrow="ALWAYS" minHeight="64">
     <placeholder><Label text="No treatments recorded yet." styleClass="hint"/></placeholder>
   </ListView>
@@ -24,6 +26,8 @@
     <HBox spacing="10" alignment="CENTER_LEFT">
       <Label text="Initial inspection"/><ComboBox fx:id="initial" prefWidth="480" minWidth="260" promptText="Choose an inspection for advice"/>
     </HBox>
+    <!-- // ai-assisted: #13
+         // why: Display the updated recommendation beside the selected inspection. -->
     <Label fx:id="advice" wrapText="true" styleClass="hint"/>
     <HBox spacing="10" alignment="CENTER_LEFT">
       <Label text="Action date"/><DatePicker fx:id="day" editable="false" prefWidth="147" minWidth="136"/>

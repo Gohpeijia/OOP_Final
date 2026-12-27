@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
 // ai-assisted: #1
-// why: Keep editing and filtering separate from persistence and the rules for each record.
+// why: Connect the inspection form and analysis tabs to the same filtered records.
 package agridiary.controller
 
 import agridiary.model.*
@@ -26,7 +26,11 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
   @FXML @nowarn("msg=unset private variable") private var byPest: ComboBox[String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var plot: ComboBox[FarmPlot] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var samplingMethod: ComboBox[String] = uninitialized
-  private val UnknownMethod = "Unknown"
+  // ai-assisted: #22
+  // why: The editor and treatment matching must recognise the same placeholder.
+  import PestInspection.UnknownMethod
+  private val CropTab = 1
+  private val PestTab = 2
   @FXML @nowarn("msg=unset private variable") private var affected: TextField = uninitialized
   @FXML @nowarn("msg=unset private variable") private var inspected: TextField = uninitialized
   @FXML @nowarn("msg=unset private variable") private var notes: TextField = uninitialized
@@ -40,19 +44,20 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
   @FXML @nowarn("msg=unset private variable") private var plotColumn: TableColumn[PestInspection, String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var totalColumn: TableColumn[PestInspection, String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var rateColumn: TableColumn[PestInspection, String] = uninitialized
-  // ai-assisted: #2
+  // ai-assisted: #6
   // why: A worksheet row number changes with sorting. The inspection ID stays fixed.
   @FXML @nowarn("msg=unset private variable") private var numbers: TableColumn[PestInspection, PestInspection] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var count: Label = uninitialized
   @FXML @nowarn("msg=unset private variable") private var dayColumn: TableColumn[PestInspection, LocalDate] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var affectedColumn: TableColumn[PestInspection, Int] = uninitialized
 
+  /** Wire the table, group selectors and inspection editor. */
   @FXML private[controller] def initialize(): Unit =
     columns()
     Workbook.dates(day, fromDate, untilDate)
     Workbook.pestChoices(pest, byPest)
-    bindGroup(byCrop, 1)
-    bindGroup(byPest, 2)
+    bindGroup(byCrop, CropTab)
+    bindGroup(byPest, PestTab)
     items(crop, farm.data.requirements.map(_.crop))
     items(pest, TreatmentService.pests(farm.data))
     items(samplingMethod, UnknownMethod :: service.samplingMethods)
@@ -62,15 +67,14 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
     newRecord()
     refresh()
 
+  // ai-assisted: #8
+  // why: Open the shared plot dialog without losing an unsaved inspection.
+  /** Open the shared plot editor without clearing this draft. */
   @FXML private[controller] def addPlot(): Unit = openPlot(plot)
 
   private def observeFilters(): Unit =
-    changed(query.textProperty())(refresh())
-    changed(fromDate.valueProperty())(refresh())
-    changed(untilDate.valueProperty())(refresh())
-    changed(groups.getSelectionModel.selectedIndexProperty())(display())
-    changed(byCrop.valueProperty())(display())
-    changed(byPest.valueProperty())(display())
+    changed(query.textProperty(), fromDate.valueProperty(), untilDate.valueProperty())(refresh())
+    changed(groups.getSelectionModel.selectedIndexProperty(), byCrop.valueProperty(), byPest.valueProperty())(display())
     farm.observe().onChange((_, before, after) => if before.inspections != after.inspections then refresh())
 
   private def bindGroup(box: ComboBox[String], index: Int): Unit =
@@ -95,25 +99,24 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
       def number(text: String): Double = text.stripSuffix("%").replace(',', '.').toDoubleOption.getOrElse(-1.0)
       number(first).compare(number(second))
 
-  private def filtered: List[PestInspection] =
-    val searchText = query.getText.replaceAll("(?i)spider +mite", "SpiderMite")
-    service.search(searchText, Option(fromDate.getValue), Option(untilDate.getValue))
+  // ai-assisted: #14
+  // why: Keep one search result for tab changes and both selectors.
+  private var results = PestAnalysisService.Results(Nil, Map.empty, Map.empty)
 
   private def refresh(): Unit =
-    val results = filtered
+    results = service.results(query.getText, Option(fromDate.getValue), Option(untilDate.getValue))
     def update(box: ComboBox[String], values: List[String]): Unit =
       val previous = Option(box.getValue).filter(values.contains)
       items(box, values, previous.orElse(values.headOption))
-    update(byCrop, service.groupByCrop(results).keys.toList.sorted)
-    update(byPest, service.groupByPest(results).keys.toList.sorted)
+    update(byCrop, results.byCrop.keys.toList.sorted)
+    update(byPest, results.byPest.keys.toList.sorted)
     display()
 
   private def display(): Unit =
-    val results = filtered
     val visible = groups.getSelectionModel.getSelectedIndex match
-      case 1 => service.groupByCrop(results).getOrElse(text(byCrop), Nil)
-      case 2 => service.groupByPest(results).getOrElse(text(byPest), Nil)
-      case _ => results
+      case CropTab => results.byCrop.getOrElse(text(byCrop), Nil)
+      case PestTab => results.byPest.getOrElse(text(byPest), Nil)
+      case _ => results.all
     val valid = datesValid(fromDate, untilDate)
     count.setText(if visible.size == 1 then "1 inspection" else s"${visible.size} inspections")
     val totals = service.totals(visible)
@@ -123,14 +126,16 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
       else if grouped then totals
       else "")
     if editing.exists(item => !visible.contains(item)) then newRecord()
-    rows(records, visible.sortBy(_.date).reverse)
+    rows(records, visible)
 
   private def populate(row: PestInspection): Unit =
     edit(row, row.inspectionId)
     day.setValue(row.date)
     crop.setValue(row.crop)
     pest.setValue(row.pest)
-    samplingMethod.setValue(if row.inspectionMethod.isBlank then UnknownMethod else row.inspectionMethod)
+    // ai-assisted: #1
+    // why: Show a missing sampling method as Unknown until the user confirms it.
+    samplingMethod.setValue(if PestInspection.knownMethod(row.inspectionMethod) then row.inspectionMethod else UnknownMethod)
     plot.getSelectionModel.clearSelection()
     farm.data.plots.find(area => row.plotId.contains(area.plotId)).foreach(plot.setValue)
     affected.setText(row.affected.toString)
@@ -146,11 +151,13 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
     plot.getSelectionModel.clearSelection()
     List(affected, inspected, notes).foreach(_.clear())
 
+  /** Clear search criteria and show all inspections. */
   @FXML private[controller] def resetFilters(): Unit =
     query.clear()
     resetDates(fromDate, untilDate)
     groups.getSelectionModel.selectFirst()
 
+  /** Pass the draft to the service, preserving an unknown sampling method. */
   @FXML private[controller] def saveInspection(): Unit =
     val method = text(samplingMethod)
     val result = service.saveInspection(editing, Option(day.getValue), text(crop), text(pest),

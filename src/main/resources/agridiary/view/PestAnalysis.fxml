@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Goh Pei Jia | 25128737
-     // ai-assisted: #2
-     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+     // ai-assisted: #6
+     // why: Keep inspection results and the editable form visible on one worksheet. -->
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>
@@ -18,6 +18,8 @@
       <Region HBox.hgrow="ALWAYS"/>
       <Label fx:id="count" minWidth="112" alignment="CENTER_RIGHT"/>
     </HBox>
+  <!-- // ai-assisted: #1
+       // why: Use one inspection table for the search results and grouped analyses. -->
   <TableView fx:id="records" VBox.vgrow="ALWAYS" minHeight="98" prefHeight="340" fixedCellSize="35">
     <placeholder><Label text="No inspections match these filters." styleClass="hint"/></placeholder>
     <columns>
@@ -54,10 +56,16 @@
       <HBox spacing="7" alignment="CENTER_LEFT" minWidth="-Infinity">
         <Label text="Sampling method"/>
         <ComboBox fx:id="samplingMethod" accessibleText="Sampling method" prefWidth="207"/>
+        <!-- // ai-assisted: #19
+             // why: Show sampling guidance only when the user toggles Help. -->
         <ToggleButton fx:id="samplingHelp" text="Help" accessibleText="Show or hide sampling methods" styleClass="button"/>
       </HBox>
+      <!-- // ai-assisted: #8
+           // why: Allow a new plot to be created from the inspection form. -->
       <Button text="Add plot" onAction="#addPlot" minWidth="-Infinity"/>
     </HBox>
+    <!-- // ai-assisted: #15
+         // why: Explain all four sampling options and give a fixed-interval example. -->
     <Label fx:id="samplingGuide" visible="${samplingHelp.selected}"
            text="Random sample — Choose plants at random.&#10;Full inspection — Check every plant in the plot.&#10;Systematic sampling — Start at a random plant, then check every fifth plant, for example.&#10;Unknown — Use this if the sampling method was not recorded."
            managed="${samplingHelp.selected}" styleClass="sampling-guide" wrapText="true" maxWidth="Infinity"/>

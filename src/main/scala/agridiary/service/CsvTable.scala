@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
 // ai-assisted: #1
-// why: Validate linked records and publish changes only when the CSV write succeeds.
+// why: Keep CSV quoting and parsing independent of the individual record types.
 package agridiary.service
 
 import java.nio.file.{Files, Path, StandardCopyOption}
@@ -15,16 +15,25 @@ private[service] object CsvTable:
     val field = new StringBuilder
     val chars = line.iterator.buffered
     var quoted = false
+    var closed = false
     while chars.hasNext do
       chars.next() match
         case '"' if quoted && chars.headOption.contains('"') =>
           chars.next()
           field.append('"')
-        case '"' => quoted = !quoted
+        case '"' if quoted =>
+          quoted = false
+          closed = true
+        case '"' =>
+          require(field.isEmpty && !closed, "Unexpected quote in CSV field")
+          quoted = true
         case ',' if !quoted =>
           fields += field.result()
           field.clear()
-        case ch => field.append(ch)
+          closed = false
+        case ch =>
+          require(!closed, "Unexpected text after quoted CSV field")
+          field.append(ch)
     require(!quoted, "Unclosed CSV field")
     fields += field.result()
     fields.result()
@@ -35,11 +44,14 @@ private[service] object CsvTable:
       "\"" + value.replace("\"", "\"\"") + "\""
     else value
 
-  /** Missing project files must be reported before any data is saved. */
-  def read(path: Path): List[Row] =
+  // ai-assisted: #14
+  // why: Reject missing, duplicated or unexpected columns before a save could discard data.
+  /** Check headers and row widths before exposing any records. */
+  def read(path: Path, expected: String): List[Row] =
     Using.resource(Files.newBufferedReader(path)): input =>
       val lines = Iterator.continually(Option(input.readLine())).takeWhile(_.nonEmpty).flatten.filter(_.nonEmpty)
       val header = parse(lines.next().stripPrefix("\uFEFF"))
+      require(header.sorted == parse(expected).sorted, s"Unexpected columns in ${path.getFileName}")
       lines.map: line =>
         val values = parse(line)
         require(values.size == header.size, "Incorrect CSV column count")

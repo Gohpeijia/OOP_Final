@@ -1,5 +1,5 @@
 // Goh Pei Jia | 25128737
-// ai-assisted: #5
+// ai-assisted: #8
 // why: Both entry points use one form. A failed save keeps the entered details available.
 package agridiary.controller
 
@@ -20,10 +20,12 @@ final class PlotDialogController(farm: FarmService, selectPlot: FarmPlot => Unit
   @FXML @nowarn("msg=unset private variable") private var soilPH: TextField = uninitialized
   @FXML @nowarn("msg=unset private variable") private var error: Label = uninitialized
 
+  /** Offer the drainage and sunlight values accepted by the service. */
   @FXML private[controller] def initialize(): Unit =
     items(drainage, FarmService.Drainage)
     items(sunlight, FarmService.Sunlight)
 
+  /** Select the plot in the calling screen only after a successful save. */
   @FXML private[controller] def savePlot(): Unit =
     farm.addPlot(plotName.getText, text(drainage), text(sunlight), irrigation.isSelected, soilPH.getText) match
       case Left(problem) => error.setText(problem.message)
@@ -31,4 +33,5 @@ final class PlotDialogController(farm: FarmService, selectPlot: FarmPlot => Unit
         selectPlot(plot)
         close()
 
+  /** Dismiss the dialog without changing the caller’s other inputs. */
   @FXML private[controller] def close(): Unit = plotName.getScene.getWindow.hide()

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Goh Pei Jia | 25128737
-     // ai-assisted: #2
-     // why: Keep the working controls in one editable worksheet with a shared palette. -->
+     // ai-assisted: #6
+     // why: Place the filter row and both charts on the same worksheet. -->
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.chart.*?>
@@ -10,6 +10,8 @@
   <HBox styleClass="filters" alignment="CENTER_LEFT" spacing="16">
     <Label text="Dashboard" styleClass="section-title"/>
     <Region HBox.hgrow="ALWAYS"/>
+    <!-- // ai-assisted: #12
+         // why: Tell users where to find the slice percentages and trend details. -->
     <Label text="One sighting = one inspection with affected plants. Hover over a slice or dot for details." styleClass="hint"/>
   </HBox>
   <VBox styleClass="editor" spacing="12">
@@ -33,6 +35,8 @@
   </VBox>
   <Label fx:id="summary" maxWidth="Infinity" styleClass="section-band" wrapText="true"/>
   <HBox VBox.vgrow="ALWAYS" spacing="8" minHeight="200">
+    <!-- // ai-assisted: #5
+         // why: Show pest distribution beside the trend for the same filters. -->
     <PieChart fx:id="pie" title="Sightings by pest" animated="false" prefWidth="390" minWidth="325" labelsVisible="false" legendVisible="true" HBox.hgrow="ALWAYS"/>
     <LineChart fx:id="trend" title="Sightings over time" animated="false" createSymbols="true" legendVisible="false" prefWidth="650" minWidth="460" HBox.hgrow="ALWAYS">
       <xAxis><CategoryAxis label="Date" tickLabelRotation="-45" animated="false"/></xAxis>

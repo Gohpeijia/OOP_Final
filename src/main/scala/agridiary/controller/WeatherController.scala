@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
-// ai-assisted: #1
-// why: Keep editing and filtering separate from persistence and the rules for each record.
+// ai-assisted: #2
+// why: Synchronise the daily editor, rain controls and weekly summary with the selected date.
 package agridiary.controller
 
 import agridiary.model.*
@@ -16,7 +16,7 @@ import java.time.LocalDate
 final class WeatherController(farm: FarmService) extends RecordEditor[WeatherRecord]:
   import Controls.*
   private val service = new WeatherService(farm)
-  // ai-assisted: #2
+  // ai-assisted: #6
   // why: Match the date format and row numbering used in Pest analysis.
   @FXML @nowarn("msg=unset private variable") private var numbers: TableColumn[WeatherRecord, WeatherRecord] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var day: DatePicker = uninitialized
@@ -24,6 +24,7 @@ final class WeatherController(farm: FarmService) extends RecordEditor[WeatherRec
   @FXML @nowarn("msg=unset private variable") private var rain: ComboBox[String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var soil: ComboBox[String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var notes: TextField = uninitialized
+  @FXML @nowarn("msg=unset private variable") private var temperature: TextField = uninitialized
   @FXML @nowarn("msg=unset private variable") private var summary: Label = uninitialized
   @FXML @nowarn("msg=unset private variable") private var records: TableView[WeatherRecord] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var idColumn: TableColumn[WeatherRecord, String] = uninitialized
@@ -31,9 +32,25 @@ final class WeatherController(farm: FarmService) extends RecordEditor[WeatherRec
   @FXML @nowarn("msg=unset private variable") private var soilColumn: TableColumn[WeatherRecord, String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var rainColumn: TableColumn[WeatherRecord, String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var notesColumn: TableColumn[WeatherRecord, String] = uninitialized
+  @FXML @nowarn("msg=unset private variable") private var temperatureColumn: TableColumn[WeatherRecord, String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var dayColumn: TableColumn[WeatherRecord, LocalDate] = uninitialized
 
+  /** Connect the weather form, weekly summary and saved observations. */
   @FXML private[controller] def initialize(): Unit =
+    setupColumns()
+    items(condition, service.conditions)
+    items(soil, service.soils)
+    items(rain, service.levels)
+    changed(condition.valueProperty(), rain.valueProperty())(syncRain())
+    changed(day.valueProperty())(week())
+    selected(records.getSelectionModel)(populate)
+    farm.observe().onChange((_, before, after) => if before.weather != after.weather then refresh())
+    newRecord()
+    refresh()
+
+  // ai-assisted: #14
+  // why: Keep table setup separate from the weather editor listeners.
+  private def setupColumns(): Unit =
     Workbook.sheet(records, numbers, dayColumn)
     Workbook.dates(day)
     column(idColumn)(_.weatherId)
@@ -41,24 +58,15 @@ final class WeatherController(farm: FarmService) extends RecordEditor[WeatherRec
     column(weatherColumn)(_.weather)
     column(soilColumn)(_.soil)
     column(rainColumn)(_.rainLevel)
+    column(temperatureColumn)(_.temperatureText)
     column(notesColumn)(_.notes)
-    items(condition, service.conditions)
-    items(soil, service.soils)
-    items(rain, service.levels)
-    changed(condition.valueProperty())(syncRain())
-    changed(rain.valueProperty())(syncRain())
-    changed(day.valueProperty())(week())
-    selected(records.getSelectionModel)(populate)
-    farm.observe().onChange((_, before, after) => if before.weather != after.weather then refresh())
-    newRecord()
-    refresh()
 
   private def refresh(): Unit =
     rows(records, farm.data.weather.sortBy(_.date).reverse)
     week()
 
   private def week(): Unit =
-    Option(day.getValue).foreach(date => summary.setText(service.summariseWeek(date)))
+    summary.setText(Option(day.getValue).fold("")(service.summariseWeek))
 
   private def syncRain(): Unit =
     val wet = service.raining(text(condition))
@@ -74,6 +82,7 @@ final class WeatherController(farm: FarmService) extends RecordEditor[WeatherRec
     condition.setValue(row.weather)
     if service.raining(row.weather) then rain.setValue(row.rainLevel)
     soil.setValue(row.soil)
+    temperature.setText(row.temperatureText)
     notes.setText(row.notes)
     syncRain()
 
@@ -83,10 +92,12 @@ final class WeatherController(farm: FarmService) extends RecordEditor[WeatherRec
     condition.getSelectionModel.clearSelection()
     soil.getSelectionModel.clearSelection()
     notes.clear()
+    temperature.clear()
     syncRain()
 
+  /** Submit the observation and keep the form open on validation failure. */
   @FXML private[controller] def saveWeather(): Unit =
     complete(service.saveWeather(editing, Option(day.getValue), text(condition), text(rain),
-      text(soil), notes.getText), "Weather saved.")
+      text(soil), notes.getText, temperature.getText), "Weather saved.")
 
   override protected def delete(item: WeatherRecord): Either[FarmError, Unit] = service.delete(item)

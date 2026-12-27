@@ -17,7 +17,7 @@ The ScalaFX application uses one window with five navigation buttons. The screen
 | Screen | What the farmer can do |
 | --- | --- |
 | Pest analysis | Add, edit or delete inspections. Search, sort and filter by date. **All inspections** includes checks with zero affected plants. **By crop** and **By pest** show positive sightings and their totals. |
-| Weather | Record one observation per day for the whole farm. Choosing **Rain** locks the soil field. The app estimates **Wet** for heavy rain and **Partially Wet** for light rain. The weekly summary covers the selected date and the six preceding days. |
+| Weather | Record one observation per day for the whole farm, including the required temperature in °C. Choosing **Rain** locks the soil field. The app estimates **Wet** for heavy rain and **Partially Wet** for light rain. The weekly summary covers the selected date and the six preceding days. |
 | Treatment | Select an inspection to see advice based on the pest and that day's weather. Record an action and link a later inspection to compare infestation rates. [See the T003 example](#treatment-advice-and-follow-up). |
 | Planting | Choose a crop, plot, date and planting method. Check suitability and review a checklist with recent weather, earlier pest sightings and crop requirements. |
 | Dashboard | Filter by date, crop, pest or plot. Hover over a pie slice to see the pest's count and percentage of all filtered sightings. Hover over a line point to see the day, week or month, the total and the breakdown by pest. The line shows periods with sightings. Only the date range affects the rainy-day count. |
@@ -32,13 +32,15 @@ AgriDiary uses Model–View–Controller (MVC) with separate services and a repo
 
 | Component | Responsibility |
 | --- | --- |
-| Model | `FarmData` holds inspections, weather records, treatments, plots and crop requirements. `PestInspection` calculates the infestation rate when the sample size is known. |
+| Model | `FarmData` holds inspections, weather records, treatments, plots and crop requirements. `PestInspection` calculates infestation rates and checks whether two inspections can be compared. `CropRequirement` validates the temperature limits used by the planting checklist. |
 | View | `MainApp` extends `JFXApp3`, loads the five main screens once and opens `PlotDialog.fxml` on demand. |
 | Controller | Each controller reads user input, calls a service and displays the result. The inspection, weather and treatment controllers reuse `RecordEditor[A]` for editing, feedback and delete confirmation. |
-| Service | Each screen has a service for its rules or calculations. The shared `FarmService` holds the current data in an `ObjectProperty[FarmData]`. |
-| Repository | `FarmService` depends on the `Repository[FarmData]` trait. `CsvFarmRepository` reads and writes CSV files. Tests can substitute an in-memory repository. |
+| Service | Each screen has a service for its rules or calculations. `FarmService` keeps the shared data private. Its `observe()` method returns a `ReadOnlyObjectProperty[FarmData]` so controllers can listen for changes without being able to replace the data directly. |
+| Repository | `FarmService` depends on the `Repository[FarmData]` trait. `CsvFarmRepository` implements `saveIfUnchanged` by comparing the open diary with the records it reads before writing. Tests can substitute an in-memory repository. |
 
-When a farmer saves an inspection, `PestAnalysisService` prepares the change. `FarmService.commit` validates the counts and treatment links before asking the repository to save. A successful save updates the observable property, which refreshes the table and both dashboard charts. If the save fails, the farmer sees an error and can correct the form without losing the input.
+**Saving an inspection.** `PestAnalysisService` prepares the change. `FarmService.commit` validates the counts and treatment links before asking the repository to save. Only after the save succeeds does `FarmService` update the observable property. The controllers then refresh the inspection table and both dashboard charts. If the save fails, the shared data stays unchanged and the farmer can correct the form without losing the input.
+
+**Filtering by date.** `PestAnalysisService` and `DashboardService` share the `DateRange` model so the inspection table and charts use the same date rules. Both include the start and end dates. Either date can be left blank. The date controls use `DateRange.isValid` to reject an end date earlier than the start date. Selecting the same date twice shows just that day.
 
 ## Why use the Strategy pattern?
 
@@ -57,12 +59,12 @@ All three classes implement `PestTreatmentStrategy`. The service calls the same 
 | File | How the application uses it |
 | --- | --- |
 | `pestInspections.csv` | Each `inspectionId` identifies one check for a crop and pest. The 68 sample IDs run from P001 (9 November 2026) to P068 (22 December 2026) in date order. New checks take the next ID, even when entered for an earlier date. Editing a date keeps the ID unchanged. |
-| `weather.csv` | The 44 sample days run from W001 (9 November 2026) to W044 (22 December 2026). New records take the next ID. Editing a record preserves its `weatherId`. The app matches weather to inspections by date. |
+| `weather.csv` | Each row stores `weatherId`, `date`, `weather`, `rainLevel`, `soil`, `temperatureC`, `notes` and `source`. Temperature is required. The app matches weather to inspections and planting checks by date. |
 | `plots.csv` | `FarmService.addPlot` assigns the next available ID and capitalises each word in the plot name. Inspections refer to the plot by its stable `plotId`. |
 | `treatments.csv` | Each action refers to an initial inspection and an optional follow-up. The app prevents deletion of either linked inspection while the treatment exists. |
 | `cropRequirements.csv` | The read-only crop list provides the growing temperature range, checklist focus and source for each crop. |
 
-AgriDiary reads all five CSV files from `src/main/resources/data/`. Saving an inspection, weather observation, treatment or plot updates the corresponding project CSV. The weather editor preserves any existing measurements and source information for each ID. Crop requirements are read-only. Run the app from the project root in IntelliJ or use `sbt run`. Keep the files in place and close them in Excel before saving changes.
+AgriDiary reads all five CSV files from `../src/main/resources/data`. Saving an inspection, weather observation, treatment or plot updates the corresponding project CSV. The weather editor preserves the ID and source of each edited record. Crop requirements are read-only. Run the app from the project root in IntelliJ or use `sbt run`. Keep the files in place and close them in Excel before saving changes.
 
 ## How to read the figures
 
@@ -83,6 +85,9 @@ In Pest analysis, choose **Random sample** for plants selected at random, **Full
 
 The infestation rate is the number affected divided by the number inspected, multiplied by 100. For P067, the rate is 0% because the sample size is known.
 
+<!-- // ai-assisted: #20
+     // why: Use T003 to show how same-day weather supplies advice and a later inspection enables comparison. -->
+
 ## Treatment advice and follow-up
 
 **Weather provides advice. A second pest inspection shows what changed.** The Treatment screen can display advice while the follow-up is still pending.
@@ -95,13 +100,13 @@ The infestation rate is the number affected divided by the number inspected, mul
 | **Follow-up pending** | The treatment has no linked follow-up. **Follow-up due** is a reminder. Entering a due date or saving weather does not create a pest inspection. |
 | **No matching later inspection yet** | In **Pest analysis**, record a check dated strictly after the action date. Use the same crop, pest, plot and sampling method. A check with zero affected plants is valid. |
 
-If the original plot or sampling method is unknown, complete it in **Pest analysis** once confirmed. To link a check, reopen the saved action in **Treatment**, choose the inspection under **Follow-up** and click **Save**. **Clear follow-up** and **Save** remove the link and keep both inspections.
+Both inspections need a known plot, sampling method and positive number of inspected plants. The sample sizes may differ. Fill in missing details in **Pest analysis** once confirmed. To link a check, reopen the saved action in **Treatment**, choose the inspection under **Follow-up** and click **Save**. **Clear follow-up** and **Save** remove the link and keep both inspections.
 
 ### Try it with T003
 
 Open **Treatment** and select **T003** under **Saved actions**. The saved example can be checked without changing any records.
 
-1. **Initial inspection.** P069 recorded aphids on 5 of 30 chilli plants in Plot B on 23 December 2026. The app matches weather record W045 by date. The cloudy weather and workable soil appear with advice to check for aphids on curled leaves and shoot tips.
+1. **Initial inspection.** P069 recorded aphids on 5 of 30 chilli plants in Plot B on 23 December 2026. In the current diary, **No weather for this date** appears because W045 is dated 26 December. The linked inspections still allow a comparison. Select T001 to see advice for an inspection with matching weather.
 2. **Action.** The farmer recorded a water spray on 23 December and set 24 December as the follow-up due date.
 3. **Follow-up.** P070 recorded 2 affected plants out of 30 on 24 December. Both inspections used **Random sample** on the same crop, pest and plot. The later date makes P070 eligible for T003.
 
@@ -109,7 +114,18 @@ The infestation rate fell from **16.7% to 6.7%**. The screen shows a change of *
 
 ## Design trade-off
 
-One weather record per day reduces repeated data entry, but a farm-wide estimate can miss a wet patch on one plot. The Planting screen lets the farmer override that estimate with a direct soil check. The app considers soil, drainage and irrigation when reporting **Suitable**, **Caution**, **Postpone** or **Insufficient data**. It displays the crop's temperature range as a reference in the checklist.
+One weather record per day reduces repeated data entry, but a farm-wide estimate can miss a wet patch on one plot. A direct soil check on the Planting screen overrides the soil estimate for that plot. The temperature still comes from the selected date.
+
+In **Weather**, enter the air temperature in °C before saving a new or edited record. Decimal values such as 27.5 are accepted. **Planting** requires a weather record for the selected date, even when the farmer checks the soil directly. It compares that day's temperature with the crop's range, including both endpoints. The app never substitutes a weekly average or a value from the notes.
+
+| Condition | Planting result |
+|---|---|
+| No weather record for the planting date | **Insufficient data**. Save the day's weather and temperature first. |
+| Wet soil, or dry soil without irrigation | **Postpone**, even if the temperature is within range |
+| Poor drainage, partially wet soil, dry soil with irrigation, or a temperature outside the crop's range | **Caution** |
+| Workable soil, adequate drainage and a temperature within the crop's range | **Suitable** |
+
+For example, with workable soil and good drainage, a reading of 33°C gives **Caution** for cucumber (24–32°C) and **Suitable** for eggplant (25–35°C). Changing the crop updates the verdict and checklist automatically.
 
 ---
 

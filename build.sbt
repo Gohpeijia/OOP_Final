@@ -12,5 +12,17 @@ lazy val root = rootProject
       .map(m => ("org.openjfx" % s"javafx-$m" % "21.0.4").classifier("win")),
     scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all"),
     fork := true,
-    Compile / run / javaOptions += s"-Dagridiary.project=${baseDirectory.value.getAbsolutePath}"
+    // ai-assisted: #14
+    // why: The app and the source checks both need the project root in forked JVMs.
+    javaOptions += s"-Dagridiary.project=${baseDirectory.value.getAbsolutePath}",
+    // ai-assisted: #21
+    // why: Put JavaFX on the module path for both the application and the tests.
+    javaOptions ++= {
+      val converter = fileConverter.value
+      val javafxJars = (Compile / dependencyClasspath).value.map(_.data)
+        .filter(jar => jar.name.startsWith("javafx-") && jar.name.endsWith("-win.jar"))
+        .map(jar => converter.toPath(jar))
+      Seq("--module-path", javafxJars.mkString(java.io.File.pathSeparator),
+          "--add-modules", "javafx.controls,javafx.fxml")
+    }
   )

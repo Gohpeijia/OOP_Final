@@ -1,16 +1,17 @@
 // Goh Pei Jia | 25128737
 // ai-assisted: #1
-// why: Check FXML injection, real button actions, observable charts and storage in an isolated folder.
+// why: Exercise the actual FXML controls against an isolated diary.
 package agridiary
 
 import agridiary.service.{CsvFarmRepository, FarmService}
-import java.nio.file.Files
 import java.time.LocalDate
 import java.util.concurrent.{CompletableFuture, TimeUnit}
 import javafx.application.Platform
-import javafx.scene.{Parent, Scene}
+import javafx.scene.{Node, Parent, Scene}
+import scala.reflect.ClassTag
 import javafx.scene.chart.{LineChart, PieChart}
 import javafx.scene.control.*
+import javafx.scene.layout.BorderPane
 import javafx.stage.Window
 import scala.jdk.CollectionConverters.*
 import scala.util.{Failure, Success, Try}
@@ -35,30 +36,45 @@ object ScreenCheck:
       case control: Button if control.getText == text => control
     found.getOrElse(sys.error(s"Missing button: $text")).fire()
 
-  private def select(root: Parent, id: String, index: Int): Unit =
+  // ai-assisted: #14
+  // why: Check FXML node types before the tests use screen controls.
+  private def control[A <: Node: ClassTag](root: Parent, id: String): A =
     root.lookup("#" + id) match
-      case box: ComboBox[?] => box.getSelectionModel.select(index)
-      case _ => sys.error(s"Missing choice: $id")
+      case node: A => node
+      case _ => sys.error(s"Missing or unexpected control: $id")
+
+  private def select(root: Parent, id: String, index: Int): Unit =
+    control[ComboBox[?]](root, id).getSelectionModel.select(index)
 
   private def typeIn(root: Parent, id: String, text: String): Unit =
-    root.lookup("#" + id) match
-      case field: TextField => field.setText(text)
-      case _ => sys.error(s"Missing input: $id")
+    control[TextField](root, id).setText(text)
 
-  private def label(root: Parent, id: String): String =
-    root.lookup("#" + id) match
-      case field: Label => field.getText
-      case _ => sys.error(s"Missing label: $id")
+  private def label(root: Parent, id: String): String = control[Label](root, id).getText
 
-  private def exercise(): Unit =
-    val directory = Files.createTempDirectory("agridiary-screen-")
-    TestDiary.prepare(directory)
+  private def exercise(): Unit = TestDiary.temp: directory =>
     val repository = new CsvFarmRepository(directory)
     val farm = FarmService.open(repository).fold(error => throw error, identity)
     val root = MainApp.layout(farm)
     val scene = new Scene(root)
     scene.getRoot.applyCss()
     scene.getRoot.layout()
+    inspectDashboard(root, farm)
+    button(root, "Weather")
+    weather(root)
+    button(root, "Planting")
+    control[DatePicker](root, "day").setValue(LocalDate.of(2027, 1, 2))
+    select(root, "check", 2)
+    select(root, "crop", 2)
+    button(root, "Check suitability")
+    assert(label(root, "verdict").contains("outside the range for Cucumber"), label(root, "verdict"))
+    select(root, "crop", 3)
+    assert(label(root, "verdict").startsWith("Suitable for Eggplant"), label(root, "verdict"))
+    button(root, "Treatment")
+    treatment(root, farm)
+    assert(repository.load().toOption.contains(farm.data))
+    println("Screen check passed: five screens, plot dialog, both live charts and CSV reload.")
+
+  private def inspectDashboard(root: BorderPane, farm: FarmService): Unit =
     button(root, "Dashboard")
     val dashboard = root.getCenter match
       case screen: Parent => screen
@@ -66,6 +82,12 @@ object ScreenCheck:
     assert(label(dashboard, "summary").contains("67"))
     checkChartDetails(dashboard)
     button(root, "Pest analysis")
+    val tabs = control[TabPane](root, "groups").getSelectionModel
+    tabs.select(2)
+    assert(label(root, "count") == "25 inspections")
+    typeIn(root, "query", "Spider mites")
+    assert(label(root, "count") == "17 inspections")
+    button(root, "Clear filters")
     checkPlots(root, dashboard)
     inspection(root)
     button(root, "Dashboard")
@@ -78,19 +100,8 @@ object ScreenCheck:
     button(root, "Pest analysis")
     editInspection(root)
     charts(dashboard, 67)
-    button(root, "Weather")
-    weather(root)
-    button(root, "Planting")
-    button(root, "Check suitability")
-    assert(label(root, "verdict").nonEmpty)
-    button(root, "Treatment")
-    treatment(root, farm)
-    assert(repository.load().toOption.contains(farm.data))
-    scala.util.Using.resource(Files.list(directory))(_.iterator().asScala.foreach(path => Files.deleteIfExists(path)))
-    Files.deleteIfExists(directory)
-    println("Screen check passed: five screens, plot dialog, both live charts and CSV reload.")
 
-  // ai-assisted: #5
+  // ai-assisted: #8
   // why: Exercise the shared dialog through both screens and keep the other selectors intact.
   private def plotDialog(root: Parent): Parent =
     button(root, "Add plot")
@@ -98,9 +109,7 @@ object ScreenCheck:
       .getOrElse(sys.error("Missing plot dialog"))
 
   private def plots(root: Parent): ComboBox[?] =
-    root.lookup("#plot") match
-      case box: ComboBox[?] => box
-      case _ => sys.error("Missing plot selector")
+    control[ComboBox[?]](root, "plot")
 
   private def checkPlots(root: Parent, dashboard: Parent): Unit =
     typeIn(root, "notes", "Unsaved inspection")
@@ -115,9 +124,7 @@ object ScreenCheck:
     assert(!dialog.getScene.getWindow.isShowing)
     assert(plots(root).getValue.toString == "Plot D")
     assert(plots(dashboard).getItems.size == 4 && plots(dashboard).getSelectionModel.isEmpty)
-    root.lookup("#notes") match
-      case notes: TextField => assert(notes.getText == "Unsaved inspection")
-      case _ => sys.error("Missing inspection notes")
+    assert(control[TextField](root, "notes").getText == "Unsaved inspection")
     button(root, "Planting")
     assert(plots(root).getItems.size == 4 && plots(root).getValue.toString == "Plot A")
     select(root, "plot", 3)
@@ -127,13 +134,17 @@ object ScreenCheck:
     button(root, "New")
 
   private def inspection(root: Parent): Unit =
-    val methods = root.lookup("#samplingMethod").asInstanceOf[ComboBox[?]]
-    val help = root.lookup("#samplingHelp").asInstanceOf[ToggleButton]
-    val guide = root.lookup("#samplingGuide").asInstanceOf[Label]
-    assert(methods.getTooltip == null)
+    // ai-assisted: #19
+    // why: Verify that Help toggles the sampling guide without a hover tooltip.
+    val methods = control[ComboBox[?]](root, "samplingMethod")
+    val help = control[ToggleButton](root, "samplingHelp")
+    val guide = control[Label](root, "samplingGuide")
+    assert(Option(methods.getTooltip).isEmpty)
     assert(!guide.isVisible && !guide.isManaged)
     help.fire()
     assert(guide.isVisible && guide.isManaged)
+    // ai-assisted: #15
+    // why: Check that the guide covers every sampling option, including Unknown.
     assert(List("Random sample", "Full inspection", "Systematic sampling", "Unknown").forall(guide.getText.contains))
     help.fire()
     assert(!guide.isVisible && !guide.isManaged)
@@ -151,12 +162,10 @@ object ScreenCheck:
 
   private def editInspection(root: Parent): Unit =
     typeIn(root, "query", "P069")
-    root.lookup("#records") match
-      case table: TableView[?] =>
-        assert(table.getItems.size == 1)
-        table.getSelectionModel.selectFirst()
-      case _ => sys.error("Missing inspections")
-    val methods = root.lookup("#samplingMethod").asInstanceOf[ComboBox[?]]
+    val table = control[TableView[?]](root, "records")
+    assert(table.getItems.size == 1)
+    table.getSelectionModel.selectFirst()
+    val methods = control[ComboBox[?]](root, "samplingMethod")
     assert(methods.getValue == "Systematic sampling")
     methods.getSelectionModel.select(methods.getItems.indexOf("Full inspection"))
     typeIn(root, "affected", "0")
@@ -164,15 +173,15 @@ object ScreenCheck:
     assert(label(root, "status").contains("saved"), label(root, "status"))
     button(root, "Clear filters")
 
-  // ai-assisted: #9
+  // ai-assisted: #12
   // why: Check the tooltips on the actual JavaFX nodes, including replacements after filtering.
   private def checkChartDetails(root: Parent): Unit =
     def tip(node: javafx.scene.Node): String =
       node.getProperties.values().asScala.collectFirst:
         case tooltip: Tooltip => tooltip.getText
       .getOrElse(sys.error("Chart node is missing its tooltip"))
-    val pie = root.lookup("#pie").asInstanceOf[PieChart]
-    val line = root.lookup("#trend").asInstanceOf[LineChart[String, Number]]
+    val pie = control[PieChart](root, "pie")
+    val line = control[LineChart[?, ?]](root, "trend")
     def points = line.getData.getFirst.getData
     assert(pie.getData.getFirst.getName.contains("37.3%"))
     assert(tip(pie.getData.getFirst.getNode).contains("25 of 67 sightings (37.3%)"))
@@ -181,7 +190,7 @@ object ScreenCheck:
     assert(tip(points.getFirst.getNode).contains("15 Nov 2026"))
     select(root, "interval", 2)
     assert(points.size() == 2 && tip(points.getLast.getNode).contains("31 Dec 2026"))
-    val from = root.lookup("#fromDate").asInstanceOf[DatePicker]
+    val from = control[DatePicker](root, "fromDate")
     from.setValue(LocalDate.of(2026, 12, 22))
     assert(tip(points.getFirst.getNode).startsWith("22 Dec 2026"))
     select(root, "pest", 0)
@@ -193,40 +202,47 @@ object ScreenCheck:
 
   private def charts(root: Parent, expected: Int): Unit =
     assert(label(root, "summary").contains(s"Sightings: $expected"), label(root, "summary"))
-    root.lookup("#pie") match
-      case pie: PieChart => assert(pie.getData.asScala.map(_.getPieValue).sum == expected.toDouble)
-      case _ => sys.error("Missing pie chart")
-    root.lookup("#trend") match
-      case line: LineChart[?, ?] =>
-        assert(line.getData.getFirst.getData.asScala.map(_.getYValue.toString.toInt).sum == expected)
-      case _ => sys.error("Missing line chart")
+    val pie = control[PieChart](root, "pie")
+    val line = control[LineChart[?, ?]](root, "trend")
+    assert(pie.getData.asScala.map(_.getPieValue).sum == expected.toDouble)
+    assert(line.getData.getFirst.getData.asScala.map(_.getYValue.toString.toInt).sum == expected)
 
   private def weather(root: Parent): Unit =
-    root.lookup("#day") match
-      case date: DatePicker => date.setValue(LocalDate.of(2027, 1, 2))
-      case _ => sys.error("Missing weather date")
+    control[DatePicker](root, "day").setValue(LocalDate.of(2027, 1, 2))
     select(root, "condition", 3)
     select(root, "rain", 1)
     assert(root.lookup("#soil").isDisabled)
     button(root, "Save")
+    assert(label(root, "status").contains("temperature"), label(root, "status"))
+    typeIn(root, "temperature", "33")
+    button(root, "Save")
     assert(label(root, "status").contains("saved"), label(root, "status"))
 
+  private def choose(root: Parent, field: String, id: String): Unit =
+    val box = control[ComboBox[?]](root, field)
+    val index = box.getItems.asScala.indexWhere(_.toString.startsWith(id + " "))
+    assert(index >= 0, s"Missing $id in $field")
+    box.getSelectionModel.select(index)
+
   private def treatment(root: Parent, farm: FarmService): Unit =
-    def choose(field: String, id: String): Unit =
-      val box = root.lookup("#" + field).asInstanceOf[ComboBox[?]]
-      val index = box.getItems.asScala.indexWhere(_.toString.startsWith(id + " "))
-      assert(index >= 0, s"Missing $id in $field")
-      box.getSelectionModel.select(index)
-    val later = root.lookup("#followUp").asInstanceOf[ComboBox[?]]
-    val clear = root.lookup("#clearFollowUp")
-    choose("initial", "P052")
-    root.lookup("#day").asInstanceOf[DatePicker].setValue(LocalDate.of(2026, 12, 21))
+    checkMissingMethod(root)
+    checkLinkedTreatment(root)
+    val actionDay = farm.data.inspections.map(_.date).max.plusDays(1)
+    checkPendingTreatment(root, farm, actionDay)
+    linkNewFollowUp(root, farm, actionDay)
+
+  // ai-assisted: #3
+  // why: Check the follow-up hint after the plot is supplied but the sampling method is missing.
+  private def checkMissingMethod(root: Parent): Unit =
+    val later = control[ComboBox[?]](root, "followUp")
+    choose(root, "initial", "P052")
+    control[DatePicker](root, "day").setValue(LocalDate.of(2026, 12, 21))
     assert(label(root, "followUpHint").contains("plot and sampling method"))
     button(root, "Pest analysis")
     def editOlder(): Unit =
       typeIn(root, "query", "P052")
-      root.lookup("#records").asInstanceOf[TableView[?]].getSelectionModel.selectFirst()
-      assert(root.lookup("#samplingMethod").asInstanceOf[ComboBox[?]].getValue == "Unknown")
+      control[TableView[?]](root, "records").getSelectionModel.selectFirst()
+      assert(control[ComboBox[?]](root, "samplingMethod").getValue == "Unknown")
     editOlder()
     select(root, "plot", 1)
     typeIn(root, "inspected", "20")
@@ -240,26 +256,33 @@ object ScreenCheck:
     button(root, "Save")
     button(root, "Treatment")
     assert(!later.isDisabled)
-    choose("followUp", "P067")
+    choose(root, "followUp", "P067")
     assert(label(root, "comparison").contains("100.0%"))
-    choose("initial", "P067")
+
+  private def checkLinkedTreatment(root: Parent): Unit =
+    val later = control[ComboBox[?]](root, "followUp")
+    val clear = control[Button](root, "clearFollowUp")
+    choose(root, "initial", "P067")
     assert(label(root, "advice").contains("No pests"))
     assert(root.lookup("#saveButton").isDisabled && later.isDisabled && clear.isDisabled)
     assert(label(root, "followUpHint").contains("affected plants"))
-    root.lookup("#records") match
-      case list: ListView[?] => list.getSelectionModel.selectLast()
-      case _ => sys.error("Missing actions")
+    control[ListView[?]](root, "records").getSelectionModel.selectLast()
     assert(label(root, "advice").toLowerCase.contains("aphid"))
     assert(label(root, "comparison").contains("60.0%"), label(root, "comparison"))
     button(root, "Clear follow-up")
     assert(clear.isDisabled && label(root, "comparison").contains("pending"))
-    choose("followUp", "P066")
+    choose(root, "followUp", "P066")
     typeIn(root, "notes", "Updated in screen test")
     button(root, "Save")
     assert(label(root, "status").contains("saved"), label(root, "status"))
-    choose("initial", "P066")
-    val actionDay = farm.data.inspections.map(_.date).max.plusDays(1)
-    root.lookup("#day").asInstanceOf[DatePicker].setValue(actionDay)
+
+  // ai-assisted: #3
+  // why: Switching to a pending treatment must clear the earlier follow-up selection.
+  private def checkPendingTreatment(root: Parent, farm: FarmService, actionDay: LocalDate): Unit =
+    val later = control[ComboBox[?]](root, "followUp")
+    val clear = control[Button](root, "clearFollowUp")
+    choose(root, "initial", "P066")
+    control[DatePicker](root, "day").setValue(actionDay)
     assert(later.isDisabled && clear.isDisabled && label(root, "followUpHint").contains("Plot A"),
       label(root, "followUpHint"))
     typeIn(root, "action", "Water spray")
@@ -267,22 +290,25 @@ object ScreenCheck:
     assert(label(root, "status").contains("pending"))
     assert(farm.data.treatments.last.followUpInspectionId.isEmpty)
     // Switching from a linked treatment to a pending one must clear the old value.
-    val history = root.lookup("#records").asInstanceOf[ListView[?]]
+    val history = control[ListView[?]](root, "records")
     history.getSelectionModel.selectLast()
-    assert(later.getValue != null && !clear.isDisabled)
+    assert(Option(later.getValue).nonEmpty && !clear.isDisabled)
     history.getSelectionModel.selectFirst()
-    assert(later.isDisabled && later.getValue == null && clear.isDisabled)
+    assert(later.isDisabled && Option(later.getValue).isEmpty && clear.isDisabled)
     assert(label(root, "comparison") == "Follow-up pending")
     assert(label(root, "followUpHint").contains("Random sample"))
     button(root, "Save")
     assert(label(root, "status").contains("pending"))
     assert(farm.data.treatments.last.followUpInspectionId.isEmpty)
+
+  private def linkNewFollowUp(root: Parent, farm: FarmService, actionDay: LocalDate): Unit =
+    val later = control[ComboBox[?]](root, "followUp")
     val pests = new agridiary.service.PestAnalysisService(farm)
     assert(pests.saveInspection(None, Some(actionDay.plusDays(1)), "Tomato", "Aphids",
       farm.data.plots.headOption, "0", "100", "Recheck").isRight)
-    root.lookup("#records").asInstanceOf[ListView[?]].getSelectionModel.selectFirst()
+    control[ListView[?]](root, "records").getSelectionModel.selectFirst()
     assert(!later.isDisabled)
-    choose("followUp", farm.data.inspections.last.inspectionId)
+    choose(root, "followUp", farm.data.inspections.last.inspectionId)
     assert(label(root, "comparison").contains("100.0%"))
     button(root, "Save")
     assert(farm.data.treatments.last.followUpInspectionId.contains(farm.data.inspections.last.inspectionId))

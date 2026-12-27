@@ -1,6 +1,6 @@
 // Goh Pei Jia | 25128737
 // ai-assisted: #1
-// why: Use one shared service and centralise FXML loading and navigation.
+// why: Load one diary for all five screens so navigation keeps the same saved records.
 package agridiary
 
 import agridiary.controller.*
@@ -18,8 +18,9 @@ import scala.util.{Failure, Success}
 
 /** Application entry point. Each screen is loaded once and keeps its own controls. */
 object MainApp extends JFXApp3:
-  // ai-assisted: #8
+  // ai-assisted: #11
   // why: All screens use the project data directory even when sbt starts in a different folder.
+  /** Load the project diary and open the window only after a successful read. */
   override def start(): Unit =
     val directory = Path.of(System.getProperty("agridiary.project", "."), "src", "main", "resources",
       "data").toAbsolutePath.normalize()
@@ -38,7 +39,7 @@ object MainApp extends JFXApp3:
     val frame = layout(farm)
     new JFXApp3.PrimaryStage:
       title = "AgriDiary"
-      // ai-assisted: #2
+      // ai-assisted: #6
       // why: Draw the olive title strip once and keep all window actions available.
       delegate.initStyle(javafx.stage.StageStyle.UNDECORATED)
       minWidth = frame.getMinWidth
@@ -61,7 +62,7 @@ object MainApp extends JFXApp3:
     showScreen("PestAnalysis")
     container
 
-  // ai-assisted: #5
+  // ai-assisted: #8
   // why: A modal form preserves the caller's unsaved inspection or planting details.
   private def showPlotDialog(farm: FarmService, box: ComboBox[FarmPlot]): Unit =
     val dialog = new Stage()
