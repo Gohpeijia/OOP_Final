@@ -56,7 +56,7 @@
       <HBox spacing="7" alignment="CENTER_LEFT" minWidth="-Infinity">
         <Label text="Sampling method"/>
         <ComboBox fx:id="samplingMethod" accessibleText="Sampling method" prefWidth="207"/>
-        <!-- // ai-assisted: #19
+        <!-- // ai-assisted: #16
              // why: Show sampling guidance only when the user toggles Help. -->
         <ToggleButton fx:id="samplingHelp" text="Help" accessibleText="Show or hide sampling methods" styleClass="button"/>
       </HBox>

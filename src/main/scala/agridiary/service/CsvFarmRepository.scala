@@ -17,16 +17,16 @@ final class CsvFarmRepository(directory: Path) extends Repository[FarmData]:
   private val inspectionsPath = directory.resolve("pestInspections.csv")
   private val weatherPath = directory.resolve("weather.csv")
   private val treatmentsPath = directory.resolve("treatments.csv")
-  private val PlotHeader = "plotId,plotName,drainageCondition,sunlight,irrigationAvailable,soilPH,source"
+  private val PlotHeader = "plotId,plotName,drainageCondition,sunlight,irrigationAvailable,soilPH"
   private val InspectionHeader =
-    "inspectionId,date,plotId,crop,pest,affected,inspectedPlants,damageLevel,inspectionMethod,notes,source"
+    "inspectionId,date,plotId,crop,pest,affected,inspectedPlants,inspectionMethod,notes,source"
   private val TreatmentHeader =
-    "treatmentId,initialInspectionId,treatmentDate,treatment,followUpInspectionId,followUpDueDate,notes,source"
+    "treatmentId,initialInspectionId,treatmentDate,treatment,followUpInspectionId,followUpDueDate,notes"
   private val WeatherHeader =
     "weatherId,date,weather,rainLevel,soil,temperatureC,notes,source"
 
   private val CropHeader =
-    "crop,minTemperatureC,maxTemperatureC,temperatureContext,checklistFocus,sourceTitle,sourceSection,sourceUrl"
+    "crop,minTemperatureC,maxTemperatureC,checklistFocus,sourceTitle"
 
   // ai-assisted: #14
   // why: Build and validate a single snapshot using the weather rows already read.
@@ -40,11 +40,11 @@ final class CsvFarmRepository(directory: Path) extends Repository[FarmData]:
   /** Decode all files before exposing any of the records. */
   override def load(): Try[FarmData] = Try(snapshot(read(weatherPath, WeatherHeader)))
 
-  // ai-assisted: #22
-  // why: Reuse the snapshot needed for CSV validation to detect edits made by another window.
   /** Save a complete snapshot directly. */
   override def save(data: FarmData): Try[Unit] = persist(data, None)
 
+  // ai-assisted: #18
+  // why: Use the same CSV snapshot to check for conflicts and identify which tables changed.
   /** Check the caller's snapshot during the same read used to identify changed tables. */
   override def saveIfUnchanged(expected: FarmData, data: FarmData): Try[Unit] = persist(data, Some(expected))
 
@@ -72,11 +72,11 @@ final class CsvFarmRepository(directory: Path) extends Repository[FarmData]:
   private def inspection(row: Row): PestInspection =
     PestInspection(row("inspectionId"), LocalDate.parse(row("date")), optional(row("plotId")),
       row("crop"), row("pest"), row("affected").toInt, optional(row("inspectedPlants")).map(_.toInt),
-      row("damageLevel"), row("inspectionMethod"), row("notes"), row("source"))
+      row("inspectionMethod"), row("notes"), row("source"))
 
   private def inspectionFields(item: PestInspection): List[String] =
     List(item.inspectionId, item.date.toString, item.plotId.getOrElse(""), item.crop, item.pest,
-      item.affected.toString, item.inspected.fold("")(_.toString), item.damageLevel,
+      item.affected.toString, item.inspected.fold("")(_.toString),
       item.inspectionMethod, item.notes, item.source)
 
   private def weather(row: Row): WeatherRecord =
@@ -94,21 +94,21 @@ final class CsvFarmRepository(directory: Path) extends Repository[FarmData]:
   private def treatment(row: Row): TreatmentRecord =
     TreatmentRecord(row("treatmentId"), row("initialInspectionId"), LocalDate.parse(row("treatmentDate")),
       row("treatment"), optional(row("followUpInspectionId")), LocalDate.parse(row("followUpDueDate")),
-      row("notes"), row("source"))
+      row("notes"))
 
   private def treatmentFields(item: TreatmentRecord): List[String] =
     List(item.treatmentId, item.initialInspectionId, item.treatmentDate.toString, item.treatment,
-      item.followUpInspectionId.getOrElse(""), item.followUpDueDate.toString, item.notes, item.source)
+      item.followUpInspectionId.getOrElse(""), item.followUpDueDate.toString, item.notes)
 
   private def plot(row: Row): FarmPlot =
     require(Set("Yes", "No").contains(row("irrigationAvailable")), "Invalid irrigation value")
     FarmPlot(row("plotId"), FarmPlot.formatName(row("plotName")), row("drainageCondition"), row("sunlight"),
-      row("irrigationAvailable") == "Yes", row("soilPH").toDouble, row("source"))
+      row("irrigationAvailable") == "Yes", row("soilPH").toDouble)
 
   private def plotFields(item: FarmPlot): List[String] =
     List(item.plotId, item.plotName, item.drainageCondition, item.sunlight,
-      if item.irrigationAvailable then "Yes" else "No", item.soilPH.toString, item.source)
+      if item.irrigationAvailable then "Yes" else "No", item.soilPH.toString)
 
   private def requirement(row: Row): CropRequirement =
     CropRequirement(row("crop"), row("minTemperatureC").toDouble, row("maxTemperatureC").toDouble,
-      row("checklistFocus"), row("sourceTitle"), row("sourceUrl"))
+      row("checklistFocus"), row("sourceTitle"))

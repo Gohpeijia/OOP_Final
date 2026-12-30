@@ -1,5 +1,5 @@
-crop,minTemperatureC,maxTemperatureC,temperatureContext,checklistFocus,sourceTitle,sourceSection,sourceUrl
-Tomato,18,32,General growing climate,Check drainage and soil moisture,Jabatan Pertanian Malaysia - Pakej Teknologi Tomato 1997,3.1.1,https://www.doa.gov.my/doa/resources/aktiviti_sumber/sumber_awam/penerbitan/pakej_teknologi/sayur/pt_tomato_1997.pdf#page=12
-Chilli,20,30,General growing climate,Confirm irrigation and transplant readiness,Jabatan Pertanian Malaysia - Pakej Teknologi Cili 2007,4.1,https://epengembangan.doa.gov.my/wp-content/uploads/2023/04/Pakej-Teknologi-Cili-Jabatan-Pertanian-2007.pdf#page=11
-Cucumber,24,32,Ideal temperature,Check moisture and sowing method,Mudah Tani - Cucumber,Climate Requirements - Ideal temperature,https://mudahtani.my/en/crops/timun
-Eggplant,25,35,Ideal temperature,Check sunlight and drainage,Mudah Tani - Terung,Keperluan Iklim - Suhu ideal,https://mudahtani.my/ms/tanaman/eggplant
+crop,minTemperatureC,maxTemperatureC,checklistFocus,sourceTitle
+Tomato,18,32,Check drainage and soil moisture,Jabatan Pertanian Malaysia - Pakej Teknologi Tomato 1997
+Chilli,20,30,Confirm irrigation and transplant readiness,Jabatan Pertanian Malaysia - Pakej Teknologi Cili 2007
+Cucumber,24,32,Check moisture and sowing method,Mudah Tani - Cucumber
+Eggplant,25,35,Check sunlight and drainage,Mudah Tani - Terung

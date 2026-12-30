@@ -45,13 +45,7 @@
 
 /* Title and worksheet navigation */
 .window-strip, #titleBar { -fx-background-color: -olive; }
-#titleBar {
-    -fx-text-fill: white;
-    -fx-font-size: 19px;
-    -fx-font-weight: bold;
-    -fx-padding: 0 15;
-    -fx-pref-height: 40;
-}
+#titleBar { -fx-pref-height: 40; }
 .window-strip .button {
     -fx-background-color: transparent;
     -fx-text-fill: white;
@@ -111,7 +105,7 @@
 .combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: -olive; -fx-text-fill: white; }
 .section-title { -fx-text-fill: -olive-text; -fx-font-weight: bold; -fx-font-size: 17px; }
 .hint { -fx-text-fill: #525a50; -fx-font-size: 14px; }
-/* // ai-assisted: #19
+/* // ai-assisted: #16
    // why: Highlight Help while the sampling guide is open. */
 #samplingHelp { -fx-text-fill: -olive-text; -fx-font-weight: bold; -fx-border-color: -olive; }
 #samplingHelp:selected { -fx-background-color: -olive; -fx-text-fill: white; }

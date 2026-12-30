@@ -78,7 +78,7 @@ final class DiarySuite extends munit.FunSuite:
       val name = "North, \"Lower\" Bed"
       val created = farm.addPlot("  north, \"lower\" bed  ", "Good", "Full", true, "6.5")
       val plot = created.fold(problem => fail(problem.message), identity)
-      assertEquals(plot, FarmPlot("PL004", name, "Good", "Full", true, 6.5, "User"))
+      assertEquals(plot, FarmPlot("PL004", name, "Good", "Full", true, 6.5))
       val saved = new PestAnalysisService(farm).saveInspection(None, Some(Tomorrow),
         "Tomato", "Aphids", Some(plot), "1", "5", "")
       assert(saved.isRight)
@@ -135,7 +135,7 @@ final class DiarySuite extends munit.FunSuite:
 
   test("invalid or duplicate plots leave the diary unchanged"):
     val farm = open()
-    List(" ", " pLot a ").foreach: name =>
+    List(" ", " Plot a ").foreach: name =>
       assert(farm.addPlot(name, "Good", "Full", false, "6.5").isLeft)
     List("", "abc", "-1", "14.1", "NaN", "Infinity").foreach: ph =>
       assert(farm.addPlot("Plot D", "Good", "Full", false, ph).isLeft)

@@ -19,8 +19,8 @@ final class FarmService private (repository: Repository[FarmData], initial: Farm
   /** Screens subscribe once when their FXML is loaded. */
   def observe(): ReadOnlyObjectProperty[FarmData] = state.readOnlyProperty
 
-  // ai-assisted: #22
-  // why: An unchanged form must not undo changes made outside this window.
+  // ai-assisted: #18
+  // why: Even a save with no edits could overwrite changes from another window.
   /** Persist the current snapshot only if it is still current on disk. */
   def save(): Try[Unit] = repository.saveIfUnchanged(data, data)
 
@@ -37,15 +37,15 @@ final class FarmService private (repository: Repository[FarmData], initial: Farm
       ph <- soilPH.trim.toDoubleOption.filter(FarmPlot.validPH)
         .toRight(FarmError.Invalid("Enter a soil pH between 0 and 14."))
       id = FarmService.nextId("PL", current.plots.map(_.plotId))
-      plot = FarmPlot(id, FarmPlot.formatName(name), drainage, sunlight, irrigated, ph, "User")
+      plot = FarmPlot(id, FarmPlot.formatName(name), drainage, sunlight, irrigated, ph)
       _ <- commit(current.copy(plots = current.plots :+ plot))
     yield plot
 
+  // ai-assisted: #18
+  // why: Keep the form and the shared snapshot unchanged when the repository detects a conflict.
   /** Reject invalid changes and leave listeners untouched when saving fails. */
   private[service] def commit(next: FarmData): Either[FarmError, Unit] =
     FarmValidation.check(next).flatMap: _ =>
-      // ai-assisted: #22
-      // why: Keep unsaved edits visible and explain how to recover from conflicting saves.
       repository.saveIfUnchanged(data, next).toEither.left.map {
         case _: java.util.ConcurrentModificationException => FarmError.Conflict
         case _ => FarmError.Storage

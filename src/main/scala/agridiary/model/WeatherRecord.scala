@@ -27,11 +27,13 @@ object WeatherRecord:
   val Levels = List("Light", Heavy)
   val Soils = List(Dry, "Workable", PartiallyWet, Wet)
 
+  // ai-assisted: #18
+  // why: Reject invalid temperature inputs on load and edit.
   /** The weather editor and CSV import require the same numeric reading. */
   def parseTemperature(text: String): Option[Double] = text.trim.toDoubleOption.filter(_.isFinite)
 
-  // ai-assisted: #22
-  // why: Display the same numeric precision for readings and crop limits.
+  // ai-assisted: #18
+  // why: Fix temperature display by stripping trailing zeros.
   /** Show a Celsius value without unnecessary trailing zeros. */
   def formatTemperature(degrees: Double): String = BigDecimal(degrees).bigDecimal.stripTrailingZeros.toPlainString
 

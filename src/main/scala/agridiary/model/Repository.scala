@@ -14,8 +14,8 @@ trait Repository[T]:
   /** Commit a complete state or report the IO failure. */
   def save(data: T): Try[Unit]
 
-  // ai-assisted: #22
-  // why: Check the editor's starting state before replacing a newer saved version.
+  // ai-assisted: #18
+  // why: Check the saved version before writing so an older editor cannot overwrite a newer change.
   /** Implementations that already read during save can reuse that read. */
   def saveIfUnchanged(expected: T, data: T): Try[Unit] =
     load().map(current => checkVersion(expected, current)).flatMap(_ => save(data))

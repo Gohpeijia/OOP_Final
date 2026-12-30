@@ -10,7 +10,7 @@
   <top>
     <VBox>
       <HBox styleClass="window-strip" alignment="CENTER_LEFT">
-        <Label fx:id="titleBar" text="AgriDiary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Region fx:id="titleBar" HBox.hgrow="ALWAYS"/>
         <Button text="−" focusTraversable="false" accessibleText="Minimize" onAction="#minimize"/>
         <Button fx:id="maximize" text="□" focusTraversable="false" accessibleText="Maximize or restore" onAction="#maximize"/>
         <Button fx:id="closeWindow" text="×" focusTraversable="false" accessibleText="Close" onAction="#close"/>

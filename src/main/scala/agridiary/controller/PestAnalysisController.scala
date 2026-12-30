@@ -26,7 +26,7 @@ final class PestAnalysisController(farm: FarmService, openPlot: ComboBox[FarmPlo
   @FXML @nowarn("msg=unset private variable") private var byPest: ComboBox[String] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var plot: ComboBox[FarmPlot] = uninitialized
   @FXML @nowarn("msg=unset private variable") private var samplingMethod: ComboBox[String] = uninitialized
-  // ai-assisted: #22
+  // ai-assisted: #18
   // why: The editor and treatment matching must recognise the same placeholder.
   import PestInspection.UnknownMethod
   private val CropTab = 1

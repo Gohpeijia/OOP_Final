@@ -1,3 +1,3 @@
-treatmentId,initialInspectionId,treatmentDate,treatment,followUpInspectionId,followUpDueDate,notes,source
-T001,P059,2026-12-19,Water spray,P066,2026-12-22,Recheck the same plot,Demo
-T002,P061,2026-12-21,Removed loose boards,P067,2026-12-23,Check the bed edges again,Demo
+treatmentId,initialInspectionId,treatmentDate,treatment,followUpInspectionId,followUpDueDate,notes
+T001,P059,2026-12-19,Water spray,P066,2026-12-22,Recheck the same plot
+T002,P061,2026-12-21,Removed loose boards,P067,2026-12-23,Check the bed edges again

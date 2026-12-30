@@ -13,8 +13,8 @@ object FarmError:
   /** A field or link needs correcting before saving. */
   final case class Invalid(message: String) extends FarmError
 
-  // ai-assisted: #22
-  // why: A stale diary requires a fresh load rather than a retry of the same write.
+  // ai-assisted: #18
+  // why: A conflicting save needs a fresh copy of the diary before the user can retry.
   /** Another editor saved newer data. */
   case object Conflict extends FarmError:
     override val message: String = "The diary changed on disk. Copy your edits and reopen the app before saving."

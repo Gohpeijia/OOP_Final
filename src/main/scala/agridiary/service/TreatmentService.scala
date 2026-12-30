@@ -23,8 +23,8 @@ final class TreatmentService(farm: FarmService):
       case (None, _) => ChooseInitial
       case (Some(row), _) if !row.isSighting => NoSighting
       case (Some(row), Some(day)) if !day.isBefore(row.date) =>
-        // ai-assisted: #22
-        // why: Explain missing sample sizes before offering an unusable comparison.
+        // ai-assisted: #18
+        // why: Tell the user which details are missing before looking for a later inspection.
         val missing = row.missingComparisonFields
         if missing.nonEmpty then Incomplete(row.inspectionId, missing)
         else candidates(row, day) match
@@ -45,6 +45,8 @@ final class TreatmentService(farm: FarmService):
       case (_, None) => "No weather for this date. Add a weather record for advice."
       case _ => "No rule available for this pest."
 
+  // ai-assisted: #18
+  // why: Apply the same comparison rules to calculated rates and selectable follow-ups.
   private def rates(first: PestInspection, later: PestInspection): Option[(Double, Double)] =
     for
       before <- first.infestationRate()
@@ -60,8 +62,8 @@ final class TreatmentService(farm: FarmService):
   def outcome(first: PestInspection, later: Option[PestInspection]): String =
     val result = later.flatMap(next => rates(first, next)).map: (before, after) =>
       val difference = after - before
-      // ai-assisted: #22
-      // why: Subtract in the reduction direction so equal rates produce positive zero.
+      // ai-assisted: #18
+      // why: Subtract the later rate from the initial rate so equal rates display a reduction of 0.0%.
       val reduction = if before > 0 then f"   |   Relative reduction: ${(before - after) / before * 100}%.1f%%" else ""
       f"$before%.1f%% to $after%.1f%%   |   Change: $difference%+.1f percentage points" + reduction
     result.getOrElse(if later.isEmpty then "Follow-up pending" else "Insufficient comparable data")
@@ -76,7 +78,7 @@ final class TreatmentService(farm: FarmService):
       deadline <- due.toRight(Invalid("Choose the follow-up due date."))
       id = previous.fold(FarmService.nextId("T", records.map(_.treatmentId)))(_.treatmentId)
       row = TreatmentRecord(id, initial.inspectionId, day, action.trim, later.map(_.inspectionId),
-        deadline, notes.trim, previous.fold("User")(_.source))
+        deadline, notes.trim)
       _ <- farm.commit(farm.data.copy(treatments = FarmService.replace(records, row, _.treatmentId == id)))
     yield ()
 

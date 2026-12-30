@@ -15,13 +15,13 @@ final class PestAnalysisService(farm: FarmService):
   /** Offer standard methods and retain the names used in imported inspections. */
   def samplingMethods: List[String] =
     val standard = List(defaultMethod, "Full inspection", "Systematic sampling")
-    // ai-assisted: #22
-    // why: Keep the placeholder out of the list of actual sampling methods.
+    // ai-assisted: #18
+    // why: Exclude blank and unknown methods from the list of real sampling choices.
     val recorded = farm.data.inspections.map(_.inspectionMethod).filter(PestInspection.knownMethod)
     (standard ++ recorded).distinct
 
   // ai-assisted: #14
-  // why: Share inclusive date boundaries with the dashboard and normalise the query once.
+  // why: Use the same inclusive date limits for inspection searches and dashboard filters.
   /** Match names, IDs and notes in an inclusive date range. */
   def search(query: String, start: Option[LocalDate], end: Option[LocalDate]): List[PestInspection] =
     val range = DateRange(start, end)
@@ -64,7 +64,6 @@ final class PestAnalysisService(farm: FarmService):
         Invalid("Enter a positive whole number of inspected plants."))
       id = previous.map(_.inspectionId).getOrElse(FarmService.nextId("P", existing.map(_.inspectionId)))
       item = PestInspection(id, day, plot.map(_.plotId), crop, pest, count, total,
-        previous.fold("")(_.damageLevel),
         samplingMethod.getOrElse(previous.fold(defaultMethod)(_.inspectionMethod)).trim,
         notes.trim, previous.fold("User")(_.source))
       _ <- farm.commit(farm.data.copy(inspections = FarmService.replace(existing, item, _.inspectionId == id)))

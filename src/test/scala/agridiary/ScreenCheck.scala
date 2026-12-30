@@ -18,7 +18,7 @@ import scala.util.{Failure, Success, Try}
 
 /** Optional display test. Run with Test/runMain agridiary.ScreenCheck on a JavaFX desktop. */
 object ScreenCheck:
-  /** Load the screens and plot dialog on the JavaFX thread using an isolated temporary diary. */
+  /** Load the screens and plot dialogue on the JavaFX thread using an isolated temporary diary. */
   def main(args: Array[String]): Unit =
     val done = new CompletableFuture[Unit]()
     Platform.startup(() => ())
@@ -102,7 +102,7 @@ object ScreenCheck:
     charts(dashboard, 67)
 
   // ai-assisted: #8
-  // why: Exercise the shared dialog through both screens and keep the other selectors intact.
+  // why: Exercise the shared dialogue through both screens and keep the other selectors intact.
   private def plotDialog(root: Parent): Parent =
     button(root, "Add plot")
     Window.getWindows.asScala.map(_.getScene.getRoot).find(_.getStyleClass.contains("plot-dialog"))
@@ -134,7 +134,7 @@ object ScreenCheck:
     button(root, "New")
 
   private def inspection(root: Parent): Unit =
-    // ai-assisted: #19
+    // ai-assisted: #16
     // why: Verify that Help toggles the sampling guide without a hover tooltip.
     val methods = control[ComboBox[?]](root, "samplingMethod")
     val help = control[ToggleButton](root, "samplingHelp")

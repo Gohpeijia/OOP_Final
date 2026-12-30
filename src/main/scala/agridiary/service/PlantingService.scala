@@ -36,9 +36,9 @@ final class PlantingService(farm: FarmService):
         else s"Suitable for ${crop.crop} based on soil, drainage and temperature."
       case _ => "Insufficient data. Choose a soil check."
 
+  // ai-assisted: #18
+  // why: A rounded crop limit could make the displayed range disagree with the planting verdict.
   private def temperatureCheck(crop: CropRequirement, day: LocalDate): String =
-    // ai-assisted: #22
-    // why: Rounding a limit can make the displayed range disagree with the verdict.
     val range = crop.temperatureRange
     farm.data.weatherOn(day) match
       case Some(record) =>

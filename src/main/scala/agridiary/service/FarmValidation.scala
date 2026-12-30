@@ -18,8 +18,6 @@ private[service] object FarmValidation:
   private def unique(values: List[String]): Boolean =
     values.forall(!_.isBlank) && values.distinct.size == values.size
 
-  // ai-assisted: #22
-  // why: Two crop names that look identical must not select different temperature limits.
   private def uniqueNames(names: List[String]): Boolean =
     unique(names.map(_.strip.toLowerCase(java.util.Locale.ROOT)))
 
@@ -32,6 +30,8 @@ private[service] object FarmValidation:
     // why: A plot name is the only identifier shown in the selectors.
     else if !uniqueNames(data.plots.map(_.plotName)) then
       Left(Invalid("Choose a unique plot name. This name is already in use."))
+    // ai-assisted: #18
+    // why: Each crop needs one unambiguous range with finite limits in the correct order.
     else if data.requirements.isEmpty || !uniqueNames(data.requirements.map(_.crop)) ||
         !data.requirements.forall(_.validRange) then
       Left(Invalid("Provide unique crop names and valid minimum and maximum temperatures."))
@@ -54,8 +54,8 @@ private[service] object FarmValidation:
       item.plotId.fold(original)(id => data.plots.exists(_.plotId == id)) &&
       item.inspected.fold(original)(total => total > 0 && item.affected <= total)
 
-  // ai-assisted: #22
-  // why: Prevent edits to either linked record from making a comparison impossible.
+  // ai-assisted: #18
+  // why: Recheck linked inspections on every edit so a missing sample size cannot invalidate a comparison.
   /** The day of treatment is too early to serve as a follow-up. */
   def eligible(first: PestInspection, later: PestInspection, actionDay: LocalDate): Boolean =
     first.isSighting && !actionDay.isBefore(first.date) && later.date.isAfter(actionDay) && first.comparableWith(later)

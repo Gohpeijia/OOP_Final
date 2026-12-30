@@ -6,7 +6,6 @@ package agridiary.service
 import java.nio.file.{Files, Path, StandardCopyOption}
 import scala.util.Using
 
-/** UTF-8, one record per line. Quotes and commas are valid within a user's notes. */
 private[service] object CsvTable:
   type Row = Map[String, String]
 

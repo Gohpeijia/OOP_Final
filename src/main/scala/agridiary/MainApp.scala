@@ -28,9 +28,9 @@ object MainApp extends JFXApp3:
     result match
       case Success(window) => stage = window
       case Failure(problem) =>
-        System.err.println(s"AgriDiary could not start: ${problem.getMessage}")
+        System.err.println(s"Could not start the application: ${problem.getMessage}")
         val alert = new Alert(Alert.AlertType.ERROR)
-        alert.setHeaderText("AgriDiary could not open")
+        alert.setHeaderText("Could not open the application")
         alert.setContentText(s"Check the CSV files in $directory. No records were changed.")
         alert.showAndWait()
         scalafx.application.Platform.exit()
@@ -38,7 +38,7 @@ object MainApp extends JFXApp3:
   private def buildWindow(farm: FarmService): JFXApp3.PrimaryStage =
     val frame = layout(farm)
     new JFXApp3.PrimaryStage:
-      title = "AgriDiary"
+      title = "Crop Pest & Weather Diary"
       // ai-assisted: #6
       // why: Draw the olive title strip once and keep all window actions available.
       delegate.initStyle(javafx.stage.StageStyle.UNDECORATED)

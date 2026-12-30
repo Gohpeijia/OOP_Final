@@ -5,9 +5,10 @@ package agridiary.model
 
 /** Read-only planting guidance from the supplied crop reference table. */
 final case class CropRequirement(crop: String, minTemperatureC: Double, maxTemperatureC: Double,
-                                 checklistFocus: String, sourceTitle: String, sourceUrl: String):
-  // ai-assisted: #22
-  // why: Reject invalid limits and display the same precision used for planting decisions.
+                                 checklistFocus: String, sourceTitle: String):
+  
+  // ai-assisted: #18
+  // why: Reject invalid limits and keep fractional degrees visible when showing the accepted range.
   /** Both temperatures must be usable and the minimum must come first. */
   def validRange: Boolean =
     minTemperatureC.isFinite && maxTemperatureC.isFinite && minTemperatureC <= maxTemperatureC

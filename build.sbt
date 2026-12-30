@@ -15,8 +15,8 @@ lazy val root = rootProject
     // ai-assisted: #14
     // why: The app and the source checks both need the project root in forked JVMs.
     javaOptions += s"-Dagridiary.project=${baseDirectory.value.getAbsolutePath}",
-    // ai-assisted: #21
-    // why: Put JavaFX on the module path for both the application and the tests.
+    // ai-assisted: #17
+    // why: Load JavaFX as named modules in app and test runs to address the warning reported in #17.
     javaOptions ++= {
       val converter = fileConverter.value
       val javafxJars = (Compile / dependencyClasspath).value.map(_.data)

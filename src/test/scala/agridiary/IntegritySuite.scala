@@ -19,8 +19,8 @@ final class IntegritySuite extends munit.FunSuite:
 
   private def inspection(id: String): PestInspection = sample.inspection(id).getOrElse(fail(id))
 
-  // ai-assisted: #22
-  // why: Reproduce stale writes, unusable comparisons and invalid planting inputs in isolated diaries.
+  // ai-assisted: #18
+  // why: Reproduce two editors saving from the same starting point without touching the project CSVs.
   test("a second diary cannot silently overwrite a newer saved row"):
     TestDiary.temp: directory =>
       def start() = FarmService.open(new CsvFarmRepository(directory)).fold(e => fail(e.toString), identity)
@@ -34,6 +34,8 @@ final class IntegritySuite extends munit.FunSuite:
       assert(second.save().isFailure)
       assertEquals(start().data, first.data)
 
+  // ai-assisted: #18
+  // why: Protect both ends of a treatment link when an edited inspection loses required details.
   test("an edit cannot remove the sample size from a linked original inspection"):
     val farm = open()
     val initial = inspection("P061")
@@ -58,6 +60,8 @@ final class IntegritySuite extends munit.FunSuite:
     val unknown = initial.copy(inspectionMethod = "Unknown")
     assertEquals(treatments.compareRates(unknown, later.copy(inspectionMethod = "Unknown")), None)
 
+  // ai-assisted: #18
+  // why: Catch invalid crop limits on load and check that fractional limits survive formatting.
   test("a crop table needs unique names and finite ordered temperature ranges"):
     val crop = sample.requirements.head
     val invalid = List(Nil, List(crop, crop.copy(crop = crop.crop.toUpperCase)),
@@ -73,6 +77,8 @@ final class IntegritySuite extends munit.FunSuite:
     val lines = planting.buildChecklist(crop, sample.plots.head, End, planting.methods.head)
     assert(lines.exists(_.contains("28.4")))
 
+  // ai-assisted: #18
+  // why: Equal infestation rates should display zero reduction without a minus sign.
   test("identical infestation rates display a zero reduction without a negative sign"):
     val initial = inspection("P059")
     val later = inspection("P066").copy(affected = initial.affected)

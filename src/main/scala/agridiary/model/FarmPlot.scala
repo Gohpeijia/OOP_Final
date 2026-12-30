@@ -5,7 +5,7 @@ package agridiary.model
 
 /** A physical growing area shared by inspections over time. */
 final case class FarmPlot(plotId: String, plotName: String, drainageCondition: String,
-                          sunlight: String, irrigationAvailable: Boolean, soilPH: Double, source: String):
+                          sunlight: String, irrigationAvailable: Boolean, soilPH: Double):
   /** Show the plot name in selectors. */
   override def toString: String = plotName
 

@@ -8,7 +8,7 @@ import java.time.LocalDate
 /** Inspection IDs keep the two roles distinct when several pests share a date. */
 final case class TreatmentRecord(treatmentId: String, initialInspectionId: String, treatmentDate: LocalDate,
                                  treatment: String, followUpInspectionId: Option[String],
-                                 followUpDueDate: LocalDate, notes: String, source: String):
+                                 followUpDueDate: LocalDate, notes: String):
   /** Summarise an action and its linked or pending follow-up in history. */
   override def toString: String =
     val followUp = followUpInspectionId.fold(s"Pending (due $followUpDueDate)")(id => s"Follow-up $id")

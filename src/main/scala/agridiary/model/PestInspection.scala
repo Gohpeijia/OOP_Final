@@ -8,8 +8,7 @@ import java.time.LocalDate
 /** An observation. Older inspections can lack a plot and a sample size. */
 final case class PestInspection(inspectionId: String, date: LocalDate, plotId: Option[String],
                                 crop: String, pest: String, affected: Int, inspected: Option[Int],
-                                damageLevel: String, inspectionMethod: String,
-                                notes: String, source: String):
+                                inspectionMethod: String, notes: String, source: String):
   // ai-assisted: #14
   // why: Keep zero checks in the diary without counting them as pest sightings.
   /** A positive affected count makes this inspection a sighting. */
@@ -21,8 +20,8 @@ final case class PestInspection(inspectionId: String, date: LocalDate, plotId: O
   def infestationRate(): Option[Double] =
     inspected.filter(_ > 0).map(total => affected.toDouble / total * 100)
 
-  // ai-assisted: #22
-  // why: Use one definition of a complete inspection for menus, saved links and rate comparisons.
+  // ai-assisted: #18
+  // why: The follow-up menu and saved links need the same checks for missing plot, method and sample size.
   /** Older observations can still be recorded without enough information for a comparison. */
   def missingComparisonFields: List[String] =
     List(Option.when(plotId.forall(_.isBlank))("plot"),
@@ -39,6 +38,8 @@ final case class PestInspection(inspectionId: String, date: LocalDate, plotId: O
   override def toString: String =
     s"$inspectionId  $date  $crop / $pest  ${plotId.getOrElse("Unassigned")}"
 
+// ai-assisted: #18
+// why: Two inspections marked Unknown have no confirmed sampling method in common.
 /** Shared interpretation of the sampling method in imported and edited records. */
 object PestInspection:
   val UnknownMethod = "Unknown"
